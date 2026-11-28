@@ -2142,6 +2142,7 @@ h2 { margin:0; font-size:clamp(32px,4vw,52px); line-height:1.1; letter-spacing:-
           <button class="ghost" id="exportPdfBtn" title="Print or save this conversation as a PDF">Export PDF</button>
           <button class="ghost" id="createEbookPdfBtn" title="Create a professionally formatted ebook PDF">Create Ebook PDF</button>
           <button class="ghost" id="createWorkbookBtn" title="Create a printable workbook PDF">Create Workbook</button>
+          <button class="ghost" id="createPlannerBtn" title="Create a printable planner PDF">Create Planner</button>
           <button class="ghost" id="clearBtn" title="Clear this conversation">New chat</button>
         </div>
       </div>
@@ -2240,6 +2241,33 @@ To begin: what skill, activity, or type of problem-solving do people already com
     <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
       <button type="button" class="ghost" id="cancelWorkbookBtn">Cancel</button>
       <button type="button" id="generateWorkbookBtn" class="primary">Generate & Download Workbook PDF</button>
+    </div>
+  </div>
+
+</dialog>
+
+<!-- SECTION 2: PLANNER CREATOR -->
+<dialog id="plannerDialog" style="width:min(920px,94vw);max-height:90vh;border:1px solid #b58a3f;border-radius:16px;padding:0;background:#111;color:#f5f1e8;box-shadow:0 24px 80px #0009">
+  <form method="dialog" style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #51452f">
+    <div><strong style="font-size:18px">Planner Creator</strong><div style="font-size:12px;color:#c6bda9;margin-top:4px">Build a printable planner for personal goals, routines or business growth.</div></div>
+    <button class="ghost" value="cancel" aria-label="Close planner creator">✕</button>
+  </form>
+  <div style="padding:20px 22px;display:grid;gap:12px;overflow:auto">
+    <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">PLANNER TITLE<input id="plannerTitle" maxlength="120" placeholder="e.g. My Weekly Success Planner" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
+    <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">SUBTITLE / PROMISE<input id="plannerSubtitle" maxlength="180" placeholder="What will this planner help you organize?" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
+    <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">AUTHOR / BRAND<input id="plannerAuthor" maxlength="100" placeholder="Author name or brand" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+      <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">PLANNER TYPE<select id="plannerType" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"><option value="daily">Daily Planner</option><option value="weekly" selected>Weekly Planner</option><option value="monthly">Monthly Planner</option><option value="business">Business Planner</option></select></label>
+      <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">DATE / PERIOD<input id="plannerPeriod" maxlength="80" placeholder="e.g. Week of 1 December" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
+    </div>
+    <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">MAIN FOCUS / GOAL<textarea id="plannerFocus" rows="2" maxlength="500" placeholder="What matters most during this period?" style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
+    <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">TOP PRIORITIES<textarea id="plannerPriorities" rows="3" maxlength="1200" placeholder="One priority per line" style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
+    <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">TASKS / APPOINTMENTS / IMPORTANT NOTES<textarea id="plannerTasks" rows="5" maxlength="3000" placeholder="Add tasks, appointments, deadlines or notes. One item per line." style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
+    <div style="font-size:11px;color:#b9b1a2">Choose a planner type to create a matching layout with writing space, checklists and planning sections. All fields are optional except the title. Your planner is created in your browser.</div>
+    <div id="plannerStatus" role="status" style="font-size:12px;color:#e5c77d"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
+      <button type="button" class="ghost" id="cancelPlannerBtn">Cancel</button>
+      <button type="button" id="generatePlannerBtn" class="primary">Generate & Download Planner PDF</button>
     </div>
   </div>
 </dialog>
@@ -3434,7 +3462,93 @@ To begin: what skill, activity, or type of problem-solving do people already com
   })();
 
 
-    // INITIALIZE SUPABASE
+  
+  // SECTION 2: PLANNER CREATOR
+  (function setupPlannerCreator() {
+    const dialog = document.getElementById("plannerDialog");
+    const title = document.getElementById("plannerTitle");
+    const subtitle = document.getElementById("plannerSubtitle");
+    const author = document.getElementById("plannerAuthor");
+    const type = document.getElementById("plannerType");
+    const period = document.getElementById("plannerPeriod");
+    const focus = document.getElementById("plannerFocus");
+    const priorities = document.getElementById("plannerPriorities");
+    const tasks = document.getElementById("plannerTasks");
+    const status = document.getElementById("plannerStatus");
+    const generate = document.getElementById("generatePlannerBtn");
+    const esc = value => String(value || "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[ch]));
+    const lines = value => String(value || "").split(/\r?\n/).map(v => v.trim()).filter(Boolean);
+    const lineRows = (count, label) => Array.from({length:count},(_,i) => '<div class="write-row"><span>' + (label ? esc(label(i)) : '') + '</span><i></i></div>').join("");
+    const checkRows = items => items.map(item => '<div class="check-row"><span class="check"></span><span>' + esc(item) + '</span><i></i></div>').join("");
+    const section = (heading, inner) => '<section class="planner-section"><h2>' + esc(heading) + '</h2>' + inner + '</section>';
+    function buildPlanner() {
+      const chosen = type.value;
+      const p = period.value.trim();
+      const f = focus.value.trim();
+      const priorityItems = lines(priorities.value);
+      const taskItems = lines(tasks.value);
+      let body = '';
+      if (f) body += section(chosen === "business" ? "Business focus" : "Main focus", '<p class="focus-box">' + esc(f).replace(/\n/g,"<br>") + '</p>');
+      if (priorityItems.length) body += section(chosen === "business" ? "Key priorities" : "Top priorities", checkRows(priorityItems));
+      if (chosen === "daily") {
+        body += section("Today's schedule", '<div class="schedule">' + ["7:00","8:00","9:00","10:00","11:00","12:00","1:00","2:00","3:00","4:00","5:00","6:00","7:00","8:00"].map(t=>'<div><b>'+t+'</b><i></i></div>').join("") + '</div>');
+        body += section("Tasks to complete", checkRows(taskItems.length ? taskItems : ["Task 1","Task 2","Task 3","Task 4","Task 5","Task 6"]));
+        body += section("Notes & reflection", lineRows(5));
+      } else if (chosen === "weekly") {
+        body += section("This week's plan", '<div class="week-grid">' + ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map(day=>'<div><b>'+day+'</b><i></i><i></i><i></i></div>').join("") + '</div>');
+        body += section("Tasks & appointments", checkRows(taskItems.length ? taskItems : ["Important task","Appointment or deadline","Follow-up","Personal task","Other"]));
+        body += section("Habits to track", '<div class="habit-grid"><div class="habit-head"><b>Habit</b>'+["M","T","W","T","F","S","S"].map(x=>'<b>'+x+'</b>').join("")+'</div>'+[1,2,3,4,5].map(()=>'<div class="habit-row"><i></i>'+Array.from({length:7},()=>'<span></span>').join("")+'</div>').join("")+'</div>');
+        body += section("Weekly review", '<p>Wins this week</p>'+lineRows(2)+'<p>What can I improve next week?</p>'+lineRows(2));
+      } else if (chosen === "monthly") {
+        body += section("Monthly overview", '<div class="month-grid">' + ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map(x=>'<b>'+x+'</b>').join("") + Array.from({length:35},(_,i)=>'<div class="month-day"><small>'+(i<31?i+1:"")+'</small></div>').join("") + '</div>');
+        body += section("Important dates & deadlines", checkRows(taskItems.length ? taskItems : ["Important date","Deadline","Event","Reminder"]));
+        body += section("Monthly habits", '<div class="habit-grid"><div class="habit-head"><b>Habit</b>'+Array.from({length:7},(_,i)=>'<b>'+(i+1)+'</b>').join("")+'</div>'+[1,2,3,4].map(()=>'<div class="habit-row"><i></i>'+Array.from({length:7},()=>'<span></span>').join("")+'</div>').join("")+'</div><p class="hint">Track each week of the month.</p>');
+        body += section("End-of-month reflection", lineRows(5));
+      } else {
+        body += section("Business goals", '<div class="metric-grid">'+["Revenue / sales goal","Leads to contact","Content to publish","Projects to complete"].map(x=>'<div><b>'+x+'</b><i></i></div>').join("")+'</div>');
+        body += section("Action plan", checkRows(taskItems.length ? taskItems : ["Marketing and content","Customer outreach","Product or service improvement","Follow up with leads","Review results"]));
+        body += section("Weekly business review", '<div class="week-grid">'+["Week 1","Week 2","Week 3","Week 4"].map(day=>'<div><b>'+day+'</b><i></i><i></i><i></i></div>').join("")+'</div>');
+        body += section("Notes & ideas", lineRows(6));
+      }
+      const label = ({daily:"DAILY PLANNER",weekly:"WEEKLY PLANNER",monthly:"MONTHLY PLANNER",business:"BUSINESS PLANNER"})[chosen];
+      const doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title.value.trim())+'</title><style>'+
+        '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;background:#fffdf8;color:#29251f;font:10pt/1.5 Arial,sans-serif}.cover{min-height:268mm;padding:30mm 18mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always;background:linear-gradient(145deg,#17140f,#302515);color:#fff8e9;border:8px solid #c7a15a}.kicker{font-size:9pt;font-weight:700;letter-spacing:4px;color:#e7c982}.cover h1{font-size:34pt;line-height:1.12;margin:28px 0 14px;overflow-wrap:anywhere}.cover .sub{font:15pt/1.5 Georgia,serif;color:#e8dcc1}.cover .by{margin-top:48px;font-size:9pt;letter-spacing:2px;color:#d9c49b}.cover-rule{width:65px;height:3px;background:#c7a15a;margin:22px 0}.period{margin-top:18px;color:#e7c982;font-size:11pt}.planner-section{margin:0 0 22px;page-break-inside:avoid}.planner-section h2{font-size:15pt;color:#76572a;border-bottom:2px solid #c7a15a;padding-bottom:7px;margin:0 0 12px}.focus-box{background:#f5f0e5;border-left:4px solid #b58a3f;padding:12px 15px;min-height:48px;margin:0}.check-row{display:flex;align-items:center;gap:9px;min-height:30px;border-bottom:1px solid #e3dccf;padding:5px 0}.check{width:13px;height:13px;border:1px solid #8e7955;flex:none}.check-row i,.write-row i{flex:1;border-bottom:1px solid #ded6c8;min-width:25px}.write-row{display:flex;align-items:end;gap:10px;min-height:34px}.write-row span{min-width:48px;color:#8b806c;font-size:8pt}.schedule>div{display:flex;gap:12px;min-height:29px;border-bottom:1px solid #e3dccf;align-items:center}.schedule b{width:42px;color:#8a682f;font-size:8pt}.schedule i{flex:1}.week-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.week-grid>div{border:1px solid #ddd2bf;padding:8px;min-height:76px}.week-grid b{display:block;color:#8a682f;margin-bottom:7px}.week-grid i{display:block;height:14px;border-bottom:1px solid #e3dccf}.habit-grid{display:grid;gap:0}.habit-head,.habit-row{display:grid;grid-template-columns:2fr repeat(7,1fr);gap:4px;align-items:center;text-align:center}.habit-head b{font-size:8pt;color:#8a682f}.habit-row{min-height:31px;border-bottom:1px solid #e3dccf}.habit-row i{border-bottom:1px solid #ded6c8;height:20px}.habit-row span{width:13px;height:13px;border:1px solid #b9aa8d;justify-self:center}.month-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid #d8d0c1;border-left:1px solid #d8d0c1}.month-grid>b{text-align:center;font-size:7pt;padding:6px 0;background:#f5f0e5;border-right:1px solid #d8d0c1;border-bottom:1px solid #d8d0c1}.month-day{height:45px;padding:4px;border-right:1px solid #d8d0c1;border-bottom:1px solid #d8d0c1}.month-day small{color:#8a682f}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric-grid>div{border:1px solid #ddd2bf;padding:10px;min-height:64px}.metric-grid b{display:block;color:#8a682f;font-size:8pt}.metric-grid i{display:block;margin-top:20px;border-bottom:1px solid #ded6c8}.hint{font-size:8pt;color:#8b806c}.page-footer{margin-top:25px;padding-top:9px;border-top:1px solid #ddd2bf;color:#8b806c;font-size:8pt;text-align:center}@media screen{body{max-width:210mm;margin:20px auto;padding:14mm;box-shadow:0 2px 18px #0002}}'+
+        '</style></head><body><section class="cover"><div class="kicker">SKILL CARTEL · PLANNING SERIES</div><h1>'+esc(title.value.trim())+'</h1><div class="cover-rule"></div><div class="sub">'+esc(subtitle.value.trim()||"Plan with clarity. Make steady progress.")+'</div><div class="period">'+esc(p||label)+'</div><div class="by">CREATED BY '+esc(author.value.trim()||"Skill Cartel Creator")+'</div></section><main>'+body+'</main><div class="page-footer">SKILL CARTEL · PLAN · FOCUS · GROW</div><script>window.onload=function(){window.focus();window.print();};<\/script></body></html>';
+      return doc;
+    }
+    document.getElementById("createPlannerBtn").addEventListener("click", () => {
+      status.textContent = "";
+      if (!title.value.trim()) title.value = "My Weekly Planner";
+      if (!author.value.trim()) author.value = "Skill Cartel Creator";
+      dialog.showModal();
+    });
+    document.getElementById("cancelPlannerBtn").addEventListener("click", () => dialog.close());
+    generate.addEventListener("click", () => {
+      if (!title.value.trim()) { status.textContent = "Please enter a planner title."; title.focus(); return; }
+      generate.disabled = true;
+      generate.textContent = "Preparing planner…";
+      let printWindow;
+      try {
+        const doc = buildPlanner();
+        printWindow = window.open("", "_blank");
+        if (!printWindow) throw new Error("Your browser blocked the print window. Allow pop-ups for Skill Cartel and try again.");
+        printWindow.document.open();
+        printWindow.document.write(doc);
+        printWindow.document.close();
+        status.textContent = "Your planner is ready. In the print window, choose “Save as PDF” as the destination, then click Save.";
+      } catch (error) {
+        if (printWindow && !printWindow.closed) printWindow.close();
+        console.error("Planner PDF generation failed:", error);
+        status.textContent = error.message || "Could not create the planner. Please try again.";
+      } finally {
+        generate.disabled = false;
+        generate.textContent = "Generate & Download Planner PDF";
+      }
+    });
+  })();
+
+
+  // INITIALIZE SUPABASE
   async function initializeSkillCartel() {
     try {
       if (
