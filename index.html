@@ -2283,7 +2283,7 @@ To begin: what skill, activity, or type of problem-solving do people already com
     document.getElementById("showSignup").classList.toggle("active", mode === "signup");
     document.getElementById("showLogin").classList.toggle("active", mode === "login");
 
-    authSubmit.textContent = mode === "signup" ? "Create account" : "Sign in";
+    authSubmit.textContent = mode === "signup" ? "Create account" : mode === "recovery" ? "Update password" : "Sign in";
 
     document.getElementById("authPassword").autocomplete =
       mode === "signup" ? "new-password" : "current-password";
