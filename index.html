@@ -2404,7 +2404,10 @@ To begin: what skill, activity, or type of problem-solving do people already com
     conversationId = data.id;
     history = data.messages
       .filter(m => m && ["user", "model"].includes(m.role) && typeof m.text === "string")
-      .slice(-20);
+      .slice(-60);
+    skillDiscoveryActive = history.some(m =>
+      m.role === "user" && /^(start|start skill discovery)$/i.test(String(m.text || "").trim())
+    );
 
     messagesEl.innerHTML = "";
     history.forEach(m => render(m.role === "user" ? "user" : "model", m.text));
@@ -2516,7 +2519,10 @@ To begin: what skill, activity, or type of problem-solving do people already com
           ["user", "model"].includes(m.role) &&
           typeof m.text === "string"
         )
-        .slice(-20);
+        .slice(-60);
+      skillDiscoveryActive = history.some(m =>
+        m.role === "user" && /^(start|start skill discovery)$/i.test(String(m.text || "").trim())
+      );
 
       history.forEach(m => {
         render(m.role === "user" ? "user" : "model", m.text);
@@ -2824,14 +2830,16 @@ To begin: what skill, activity, or type of problem-solving do people already com
   // Build a compact context window for the model while keeping the full transcript
   // in the customer's saved conversation and exports.
   function buildApiMessages(items) {
-    const recent = items.slice(-8);
+    // Keep enough recent turns for the complete discovery interview. The old
+    // eight-message window dropped earlier answers and caused repeated questions.
+    const recent = items.slice(-24);
     const firstUser = items.find(item => item.role === "user");
     const selected = firstUser && !recent.includes(firstUser)
       ? [firstUser, ...recent]
       : recent;
 
     const marker = "\n[Earlier conversation text omitted to keep this request within the AI context budget.]\n";
-    let budget = 18000;
+    let budget = 24000;
     const compacted = [];
 
     for (let i = selected.length - 1; i >= 0; i--) {
@@ -2875,7 +2883,18 @@ To begin: what skill, activity, or type of problem-solving do people already com
     const latestUser = [...compacted].reverse().find(item => item.role === "user");
     if (latestUser) {
       const formattingRules = "\n\n[Skill Cartel presentation rules: Write clean, beginner-friendly answers with concise headings, short paragraphs and useful lists. Use a real Markdown table whenever structured comparison is useful; the website will render it as a visual table. Use a few relevant emojis only where helpful. Avoid excessive commas, decorative symbol strings and raw Markdown markers in visible explanations.]";
-      const discoveryRules = skillDiscoveryActive ? "\n\n[ACTIVE SKILL DISCOVERY SPECIALIST WORKFLOW: You are Skill Cartel's patient Skill Discovery and Opportunity Analyst. The user is a beginner. Ask exactly ONE clear question per response and wait for the answer; never send a questionnaire or multiple questions. Do not ask for their name. Gradually discover practical abilities (including informal, school, home, work and digital skills), experience, interests, tasks others ask them to help with, available time, tools/resources, preferred working style and constraints, one question at a time. If they have no obvious skills, help recognise transferable abilities with examples. Do not assume expertise or promise income. After enough evidence, summarise strengths, identify customer problems they could credibly help solve, and suggest 3–5 suitable business opportunities. Compare them in a readable table using fit, likely customer, first simple offer, startup difficulty and validation step. Label demand and earning potential as hypotheses to test, not guarantees. Recommend one realistic starting option and give a small first action. Stay supportive, practical and beginner-friendly. Start by asking what activities, tasks or problems they enjoy or are naturally good at if that is not already known.]": "";
+      const discoveryStartIndex = items.findIndex(item =>
+        item.role === "user" && /^(start|start skill discovery)$/i.test(String(item.text || "").trim())
+      );
+      const discoveryAnswerCount = discoveryStartIndex < 0
+        ? 0
+        : items.slice(discoveryStartIndex + 1).filter(item => item.role === "user").length;
+      const discoveryProgress = discoveryAnswerCount >= 8
+        ? "The user has answered " + discoveryAnswerCount + " discovery questions. STOP interviewing and deliver the complete skill profile and business-opportunity report in this response. Do not ask another discovery question."
+        : discoveryAnswerCount >= 6
+          ? "The user has answered " + discoveryAnswerCount + " discovery questions. Finalize now if you have enough information. Ask at most ONE final essential question only if a critical detail is genuinely missing. Never repeat a topic already answered."
+          : "The user has answered " + discoveryAnswerCount + " discovery questions. Ask at most one high-value question that fills a real information gap. Do not repeat or rephrase a question already answered.";
+      const discoveryRules = skillDiscoveryActive ? "\\n\\n[ACTIVE SKILL DISCOVERY SPECIALIST WORKFLOW: You are Skill Cartel's patient Skill Discovery and Opportunity Analyst. The user may be a complete beginner and may have no customers, employment history, portfolio or professional experience. Treat interests, everyday abilities, learning ability and transferable skills as valid starting evidence; do not keep asking for examples of customers or past paid work after the user says they have none. Ask exactly ONE clear question per response and wait for the answer. Do not ask for the user's name. Discover only what is needed: practical abilities, interests, relevant experience (including informal, school, home, work and digital activities), available time, tools/resources and constraints. Use the full conversation history, not just the latest answer. Do not ask about a topic the user has already answered; do not ask repeated variations of the same question. If an answer is vague, ask one focused clarification, then move on. Stop interviewing as soon as there is enough evidence to make useful recommendations, and in all cases deliver the report no later than after 8 user answers following START. " + discoveryProgress + " When you finalize, include: (1) a clear beginner-friendly skill profile separating current strengths, transferable skills and skills to develop; (2) 3–5 realistic business opportunities matched to the evidence; (3) a readable comparison table covering fit, likely customer, customer problem, simple first offer, startup difficulty, demand hypothesis, earning-potential hypothesis and a low-cost validation step; (4) one recommended starting opportunity with a clear reason; and (5) the first 3 practical actions. Do not invent market statistics, guaranteed income or unsupported earning figures. Explain demand and earning potential as hypotheses to validate. If the user has no experience, recommend a learning-and-validation path rather than presenting them as an expert. Keep the tone supportive, practical and beginner-friendly. Start by asking what activities, tasks or problems they enjoy or are naturally good at only if that information is not already known.]": "";
       latestUser.content += formattingRules + discoveryRules;
     }
     return compacted;
@@ -2953,7 +2972,7 @@ To begin: what skill, activity, or type of problem-solving do people already com
         text: messageContent
       });
 
-      history = history.slice(-20);
+      history = history.slice(-60);
 
       pendingRequest = {
         clean,
@@ -3031,7 +3050,7 @@ To begin: what skill, activity, or type of problem-solving do people already com
         text: answer
       });
 
-      history = history.slice(-20);
+      history = history.slice(-60);
       pendingRequest = null;
 
       await save();
