@@ -2040,6 +2040,7 @@ h2 { margin:0; font-size:clamp(32px,4vw,52px); line-height:1.1; letter-spacing:-
 
       <button id="authSubmit" class="auth-primary" type="submit">Create account</button>
     </form>
+    <button type="button" id="forgotPasswordBtn" class="auth-link hidden">Forgot password?</button>
 
     <div id="authMessage" class="auth-message" aria-live="polite"></div>
 
@@ -3503,6 +3504,7 @@ To begin: what skill, activity, or type of problem-solving do people already com
   const passwordInput = document.getElementById("authPassword");
   const signupTab = document.getElementById("showSignup");
   const loginTab = document.getElementById("showLogin");
+  const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
   if (!authScreen || !authForm || !authSubmit || !authMessage || !guestBtn) return;
 
   let mode = "signup";
@@ -3519,6 +3521,9 @@ To begin: what skill, activity, or type of problem-solving do people already com
     loginTab.classList.toggle("active", mode === "login");
     authSubmit.textContent = mode === "signup" ? "Create account" : "Sign in";
     passwordInput.autocomplete = mode === "signup" ? "new-password" : "current-password";
+    if (forgotPasswordBtn) forgotPasswordBtn.classList.toggle("hidden", mode !== "login");
+    passwordInput.required = true;
+    passwordInput.placeholder = mode === "signup" ? "At least 8 characters" : "Your password";
     message("", false);
   }
 
@@ -3540,6 +3545,51 @@ To begin: what skill, activity, or type of problem-solving do people already com
       throw new Error("Skill Cartel could not open the app. Please refresh and try again.");
     }
     await window.skillCartelEnterApp(session);
+  }
+
+  if (forgotPasswordBtn) {
+    forgotPasswordBtn.addEventListener("click", async function () {
+      const email = emailInput.value.trim();
+      if (!email) {
+        message("Enter your account email address first.", true);
+        emailInput.focus();
+        return;
+      }
+      forgotPasswordBtn.disabled = true;
+      message("Sending password-reset email…", false);
+      try {
+        const supabase = getClient();
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+        message("If an account exists for that email, a password-reset link has been sent. Check your inbox and spam folder.", false);
+      } catch (error) {
+        message(error && error.message ? error.message : "Could not send the reset email. Please try again.", true);
+      } finally {
+        forgotPasswordBtn.disabled = false;
+      }
+    });
+  }
+
+  // Supabase redirects password-recovery links back to this page with a recovery session.
+  try {
+    getClient().auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        mode = "recovery";
+        signupTab.classList.remove("active");
+        loginTab.classList.add("active");
+        signupTab.disabled = true;
+        loginTab.disabled = true;
+        if (forgotPasswordBtn) forgotPasswordBtn.classList.add("hidden");
+        passwordInput.required = true;
+        passwordInput.autocomplete = "new-password";
+        passwordInput.placeholder = "Enter your new password";
+        authSubmit.textContent = "Update password";
+        message("Choose a new password for your account.", false);
+      }
+    });
+  } catch (error) {
+    // Sign-in remains available even if recovery-event setup is unavailable.
   }
 
   document.addEventListener("click", function (event) {
@@ -3572,7 +3622,19 @@ To begin: what skill, activity, or type of problem-solving do people already com
     message("Connecting securely…", false);
     try {
       const supabase = getClient();
-      if (mode === "signup") {
+      if (mode === "recovery") {
+        if (password.length < 8) throw new Error("Use a password with at least 8 characters.");
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        passwordInput.value = "";
+        message("Your password has been updated. You can now sign in with your new password.", false);
+        mode = "login";
+        signupTab.disabled = false;
+        loginTab.disabled = false;
+        authSubmit.textContent = "Sign in";
+        passwordInput.placeholder = "Your password";
+        if (forgotPasswordBtn) forgotPasswordBtn.classList.remove("hidden");
+      } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
         if (data.session) {
