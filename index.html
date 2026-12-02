@@ -2238,7 +2238,8 @@ To begin: what skill, activity, or type of problem-solving do people already com
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">AUTHOR / BRAND<input id="workbookAuthor" maxlength="100" placeholder="Author name or brand" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">LEARNING GOAL<textarea id="workbookGoal" rows="2" maxlength="600" placeholder="Describe what this workbook helps the reader achieve." style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><strong style="font-size:12px;color:#d7c9a8">LESSONS & EXERCISES</strong><button type="button" class="ghost" id="loadWorkbookDraftBtn">Load long AI responses from this chat</button></div>
-    <textarea id="workbookContent" rows="14" placeholder="# Module 1: Start here&#10;&#10;Explain the topic in a few paragraphs.&#10;&#10;## Exercise 1: Your starting point&#10;1. What do you already know?&#10;2. What would you like to improve?&#10;&#10;## Reflection&#10;Write your thoughts here..." style="width:100%;box-sizing:border-box;resize:vertical;padding:13px;border-radius:8px;border:1px solid #655638;background:#191919;color:white;font:13px/1.6 Arial,sans-serif"></textarea>
+    <div class="docx-tools" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="ghost" id="importWorkbookDocxBtn">Import Word (.docx)</button><input type="file" id="workbookDocxFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><button type="button" class="ghost" id="exportWorkbookDocxBtn">Export Editable DOCX</button></div>
+     <textarea id="workbookContent" rows="14" placeholder="# Module 1: Start here&#10;&#10;Explain the topic in a few paragraphs.&#10;&#10;## Exercise 1: Your starting point&#10;1. What do you already know?&#10;2. What would you like to improve?&#10;&#10;## Reflection&#10;Write your thoughts here..." style="width:100%;box-sizing:border-box;resize:vertical;padding:13px;border-radius:8px;border:1px solid #655638;background:#191919;color:white;font:13px/1.6 Arial,sans-serif"></textarea>
     <div style="font-size:11px;color:#b9b1a2">Use # for modules, ## for exercises or activities, and numbered or bulleted lists for prompts. Leave blank lines after questions to create writing space. Review and edit all content before publishing.</div>
     <div id="workbookStatus" role="status" style="font-size:12px;color:#e5c77d"></div>
     <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
@@ -2263,7 +2264,8 @@ To begin: what skill, activity, or type of problem-solving do people already com
       <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">PLANNER TYPE<select id="plannerType" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"><option value="daily">Daily Planner</option><option value="weekly" selected>Weekly Planner</option><option value="monthly">Monthly Planner</option><option value="business">Business Planner</option></select></label>
       <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">DATE / PERIOD<input id="plannerPeriod" maxlength="80" placeholder="e.g. Week of 1 December" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     </div>
-    <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">MAIN FOCUS / GOAL<textarea id="plannerFocus" rows="2" maxlength="500" placeholder="What matters most during this period?" style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
+    <div class="docx-tools" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="ghost" id="importPlannerDocxBtn">Import Word (.docx) into tasks</button><input type="file" id="plannerDocxFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><button type="button" class="ghost" id="exportPlannerDocxBtn">Export Editable DOCX</button></div>
+     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">MAIN FOCUS / GOAL<textarea id="plannerFocus" rows="2" maxlength="500" placeholder="What matters most during this period?" style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">TOP PRIORITIES<textarea id="plannerPriorities" rows="3" maxlength="1200" placeholder="One priority per line" style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">TASKS / APPOINTMENTS / IMPORTANT NOTES<textarea id="plannerTasks" rows="5" maxlength="3000" placeholder="Add tasks, appointments, deadlines or notes. One item per line." style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
     <div style="font-size:11px;color:#b9b1a2">Choose a planner type to create a matching layout with writing space, checklists and planning sections. All fields are optional except the title. Your planner is created in your browser.</div>
@@ -2290,7 +2292,8 @@ To begin: what skill, activity, or type of problem-solving do people already com
       <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">TIME PERIOD<input id="trackerPeriod" maxlength="80" placeholder="e.g. 30 days · December 2026" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     </div>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">MAIN GOAL / FOCUS<textarea id="trackerFocus" rows="2" maxlength="500" placeholder="What result are you working toward?" style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
-    <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">ITEMS TO TRACK<textarea id="trackerItems" rows="6" maxlength="3000" placeholder="One habit, task, milestone or routine item per line&#10;Example: Read 10 pages&#10;Exercise&#10;Publish one piece of content" style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
+    <div class="docx-tools" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="ghost" id="importTrackerDocxBtn">Import Word (.docx) into items</button><input type="file" id="trackerDocxFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><button type="button" class="ghost" id="exportTrackerDocxBtn">Export Editable DOCX</button></div>
+     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">ITEMS TO TRACK<textarea id="trackerItems" rows="6" maxlength="3000" placeholder="One habit, task, milestone or routine item per line&#10;Example: Read 10 pages&#10;Exercise&#10;Publish one piece of content" style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">NOTES / REWARD / REVIEW PROMPT<textarea id="trackerNotes" rows="2" maxlength="700" placeholder="Optional notes, milestones, rewards or reflection prompts" style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
     <div style="font-size:11px;color:#b9b1a2">Choose a type to create a matching A4 printable layout. Habit and routine trackers include daily check boxes; goal and business trackers include progress and milestone spaces; task checklists include completion boxes. All fields are optional except the title. You can save the printout as a PDF.</div>
     <div id="trackerStatus" role="status" style="font-size:12px;color:#e5c77d"></div>
@@ -4139,7 +4142,8 @@ To begin: what skill, activity, or type of problem-solving do people already com
       <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">CLIENT / AUDIENCE<input id="templateAudience" maxlength="100" placeholder="Client name or target audience" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     </div>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">DATE / PERIOD<input id="templateDate" maxlength="80" placeholder="e.g. December 2026" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
-    <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">MAIN CONTENT / DETAILS<textarea id="templateDetails" rows="9" maxlength="8000" placeholder="Add your offer, deliverables, schedule, post ideas, pricing, client requirements or other details. Use a blank line to separate sections." style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
+    <div class="docx-tools" style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="ghost" id="importTemplateDocxBtn">Import Word (.docx) into details</button><input type="file" id="templateDocxFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><button type="button" class="ghost" id="exportTemplateDocxBtn">Export Editable DOCX</button></div>
+     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">MAIN CONTENT / DETAILS<textarea id="templateDetails" rows="9" maxlength="8000" placeholder="Add your offer, deliverables, schedule, post ideas, pricing, client requirements or other details. Use a blank line to separate sections." style="width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></textarea></label>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">NEXT STEP / CONTACT DETAILS<input id="templateContact" maxlength="240" placeholder="e.g. Reply to approve · email@example.com" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     <div style="font-size:11px;color:#b9b1a2">Add your own accurate details, review the result, then choose Save as PDF in the print window. This tool creates a starting template, not legal, tax or accounting advice.</div>
     <div id="templateStatus" role="status" style="font-size:12px;color:#e5c77d"></div>
@@ -4213,6 +4217,82 @@ To begin: what skill, activity, or type of problem-solving do people already com
       generate.disabled = false;
       generate.textContent = "Generate & Download PDF";
     }
+  });
+})();
+</script>
+
+
+<script>
+/* Shared editable DOCX import/export for Workbook, Planner, Tracker and Template creators. */
+(function initAdditionalDocxCreators() {
+  if (!window.docx || !window.mammoth) return;
+  const { Document, Paragraph, TextRun, HeadingLevel, Packer } = window.docx;
+  const configs = [
+    { key:"Workbook", title:"workbookTitle", subtitle:"workbookSubtitle", author:"workbookAuthor", fields:[["Learning goal","workbookGoal"],["Lessons & exercises","workbookContent"]], target:"workbookContent", status:"workbookStatus", filename:"Workbook" },
+    { key:"Planner", title:"plannerTitle", subtitle:"plannerSubtitle", author:"plannerAuthor", fields:[["Planner type","plannerType"],["Date / period","plannerPeriod"],["Main focus","plannerFocus"],["Top priorities","plannerPriorities"],["Tasks / appointments / notes","plannerTasks"]], target:"plannerTasks", status:"plannerStatus", filename:"Planner" },
+    { key:"Tracker", title:"trackerTitle", subtitle:"trackerSubtitle", author:"trackerAuthor", fields:[["Tracker type","trackerType"],["Time period","trackerPeriod"],["Main goal / focus","trackerFocus"],["Items to track","trackerItems"],["Notes / review","trackerNotes"]], target:"trackerItems", status:"trackerStatus", filename:"Checklist-Tracker" },
+    { key:"Template", title:"templateTitle", subtitle:"templateBrand", author:"templateAudience", fields:[["Brand","templateBrand"],["Client / audience","templateAudience"],["Date / period","templateDate"],["Main content / details","templateDetails"],["Next step / contact","templateContact"]], target:"templateDetails", status:"templateStatus", filename:"Template" }
+  ];
+  const get = id => document.getElementById(id);
+  const read = id => { const el=get(id); return el ? el.value.trim() : ""; };
+  const setStatus = (id,msg) => { const el=get(id); if(el) el.textContent=msg; };
+  function makeParagraphs(value, children) {
+    const lines=String(value||"").replace(/\r/g,"").split("\n");
+    let para=[];
+    const flush=()=>{ if(para.length){children.push(new Paragraph({children:[new TextRun(para.join(" "))],spacing:{after:160,line:340}}));para=[];} };
+    lines.forEach(raw=>{
+      const line=raw.trim();
+      if(!line){flush();return;}
+      const h=line.match(/^(#{1,3})\s+(.+)$/);
+      if(h){flush();const level=h[1].length;children.push(new Paragraph({text:h[2],heading:level===1?HeadingLevel.HEADING_1:level===2?HeadingLevel.HEADING_2:HeadingLevel.HEADING_3,spacing:{before:220,after:100},keepNext:true}));return;}
+      const bullet=line.match(/^[-*•]\s+(.+)$/);
+      const numbered=line.match(/^(\d+)[.)]\s+(.+)$/);
+      if(bullet||numbered){flush();children.push(new Paragraph({text:bullet?bullet[1]:numbered[1]+". "+numbered[2],bullet:bullet?{indent:360}:undefined,indent:numbered?{left:360}:undefined,spacing:{after:70}}));return;}
+      para.push(line.replace(/^>\s?/,"").replace(/\*\*(.*?)\*\*/g,"$1").replace(/\*(.*?)\*/g,"$1"));
+    });
+    flush();
+  }
+  configs.forEach(config=>{
+    const importBtn=get("import"+config.key+"DocxBtn"), file=get(config.key.toLowerCase()+"DocxFile"), exportBtn=get("export"+config.key+"DocxBtn");
+    if(!importBtn||!file||!exportBtn)return;
+    importBtn.addEventListener("click",()=>file.click());
+    file.addEventListener("change",async()=>{
+      const selected=file.files&&file.files[0]; if(!selected)return;
+      if(!/\.docx$/i.test(selected.name)){setStatus(config.status,"Please choose a Microsoft Word .docx file.");file.value="";return;}
+      importBtn.disabled=true;importBtn.textContent="Importing Word file…";
+      setStatus(config.status,"Reading your Word document in this browser…");
+      try{
+        const result=await window.mammoth.extractRawText({arrayBuffer:await selected.arrayBuffer()});
+        if(!result.value.trim())throw new Error("No readable text was found in that Word document.");
+        const target=get(config.target);target.value=result.value;
+        setStatus(config.status,"Word document imported into the main editor. Review and organize the content, then export an editable DOCX or PDF.");
+      }catch(error){setStatus(config.status,error.message||"Could not import this Word document.");}
+      finally{importBtn.disabled=false;importBtn.textContent="Import Word (.docx)"+(config.key==="Planner"||config.key==="Tracker"||config.key==="Template"?" into "+(config.key==="Planner"?"tasks":config.key==="Tracker"?"items":"details"):"");file.value="";}
+    });
+    exportBtn.addEventListener("click",async()=>{
+      const title=read(config.title)||"My "+config.key;
+      const hasContent=config.fields.some(([,id])=>read(id));
+      if(!hasContent){setStatus(config.status,"Add some content before exporting your Word document.");return;}
+      if(!window.docx||!window.docx.Packer){setStatus(config.status,"The Word export component did not load. Refresh and try again.");return;}
+      exportBtn.disabled=true;exportBtn.textContent="Building Word file…";
+      setStatus(config.status,"Creating your editable Word document…");
+      try{
+        const children=[new Paragraph({text:title,heading:HeadingLevel.TITLE,spacing:{after:240}})];
+        const subtitle=read(config.subtitle);if(subtitle)children.push(new Paragraph({children:[new TextRun({text:subtitle,italics:true,color:"8B6A35"})],spacing:{after:160}}));
+        const author=read(config.author);if(author)children.push(new Paragraph({children:[new TextRun({text:"Prepared by "+author,bold:true,color:"8B6A35"})],spacing:{after:300}}));
+        config.fields.forEach(([label,id])=>{
+          const value=read(id);if(!value)return;
+          children.push(new Paragraph({text:label,heading:HeadingLevel.HEADING_1,spacing:{before:240,after:100},keepNext:true}));
+          makeParagraphs(value,children);
+        });
+        const doc=new Document({creator:author||"Skill Cartel",title,description:"Created with Skill Cartel",styles:{default:{document:{run:{font:"Aptos",size:22,color:"292820"},paragraph:{spacing:{line:340}}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1000,right:1000,bottom:1000,left:1000}}},children}]});
+        const blob=await Packer.toBlob(doc),url=URL.createObjectURL(blob),link=document.createElement("a");
+        const safe=title.replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"")||config.filename;
+        link.href=url;link.download=safe+".docx";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+        setStatus(config.status,"Your editable .docx file has been created. Open it in Word or a compatible editor to continue editing.");
+      }catch(error){console.error(config.key+" DOCX export failed:",error);setStatus(config.status,error.message||"Word export failed. Please try again.");}
+      finally{exportBtn.disabled=false;exportBtn.textContent="Export Editable DOCX";}
+    });
   });
 })();
 </script>
