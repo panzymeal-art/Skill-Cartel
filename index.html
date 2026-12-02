@@ -2141,6 +2141,7 @@ h2 { margin:0; font-size:clamp(32px,4vw,52px); line-height:1.1; letter-spacing:-
           <button class="ghost" id="exportBtn" title="Download this conversation">📥 Export</button>
           <button class="ghost" id="exportPdfBtn" title="Print or save this conversation as a PDF">📄 Export PDF</button>
           <button class="ghost" id="createEbookPdfBtn" title="Open the ebook and digital product creation studio">📚 Create Ebook</button>
+          <button class="ghost" id="imageGeneratorBtn" title="Open the AI image generator">🎨 Image Generator</button>
           <button class="ghost" id="clearBtn" title="Clear this conversation">✨ New Chat</button>
         </div>
       </div>
@@ -2309,6 +2310,14 @@ To begin: what skill, activity, or type of problem-solving do people already com
   </div>
 </dialog>
 
+<dialog id="imageGeneratorDialog" style="width:min(760px,94vw);max-height:90vh;border:1px solid #b58a3f;border-radius:16px;padding:0;background:#111;color:#f5f1e8">
+<form method="dialog" style="display:flex;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #51452f"><strong>AI Image Generator</strong><button class="ghost" value="cancel">✕</button></form>
+<div style="padding:20px 22px;display:grid;gap:13px">
+<label>IMAGE PROMPT<textarea id="imagePrompt" rows="4" maxlength="2048" placeholder="Describe the image you want to create..." style="display:block;width:100%;margin-top:6px;padding:12px;background:#191919;color:white;border:1px solid #655638;border-radius:8px"></textarea></label>
+<label>VISUAL STYLE<select id="imageStyle" style="display:block;width:100%;margin-top:6px;padding:12px;background:#191919;color:white;border:1px solid #655638;border-radius:8px"><option value="photorealistic">Photorealistic</option><option value="cinematic">Cinematic</option><option value="minimalist">Minimalist</option><option value="3d-render">3D Render</option><option value="illustration">Illustration</option><option value="anime">Anime</option><option value="watercolor">Watercolor</option><option value="luxury-product">Luxury Product</option><option value="editorial">Editorial</option><option value="none">No additional style</option></select></label>
+<div id="imageGeneratorStatus" role="status"></div><div id="imageGeneratorResult" style="display:none;gap:10px"><img id="generatedImagePreview" alt="AI-generated image" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#080808"><a id="downloadGeneratedImage" download="skill-cartel-generated-image.jpg">Download image</a></div>
+<div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="ghost" id="closeImageGeneratorBtn">Close</button><button type="button" class="primary" id="generateImageBtn">Generate Image</button></div>
+</div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://unpkg.com/mammoth@1.9.0/mammoth.browser.min.js"></script>
@@ -2994,6 +3003,55 @@ To begin: what skill, activity, or type of problem-solving do people already com
     return compacted;
   }
 
+  async function requestGeneratedImage(prompt, style) {
+    const { data: sessionData, error } = await supabaseClient.auth.getSession();
+    if (error) throw new Error("Could not verify your login: " + error.message);
+    const token = sessionData.session && sessionData.session.access_token;
+    if (!token) throw new Error("Please sign in again.");
+    const response = await fetch(API_URL.replace(/\/+$/, "") + "/image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ prompt, style })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Image generation failed.");
+    if (!data.image || !data.image.startsWith("data:image/")) throw new Error("No valid image was returned.");
+    return data.image;
+  }
+
+  function renderGeneratedImage(dataUrl, prompt) {
+    const box = document.createElement("div");
+    box.className = "msg bot";
+    const img = document.createElement("img");
+    img.src = dataUrl; img.alt = "AI-generated image";
+    img.style.cssText = "display:block;width:100%;max-width:620px;max-height:560px;object-fit:contain;border-radius:12px;background:#080808";
+    const caption = document.createElement("p");
+    caption.textContent = "Generated image · " + prompt;
+    const link = document.createElement("a");
+    link.href = dataUrl; link.download = "skill-cartel-generated-image.jpg"; link.textContent = "Download image";
+    box.append(img, caption, link); messagesEl.appendChild(box); messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  const imageDialog = document.getElementById("imageGeneratorDialog");
+  document.getElementById("imageGeneratorBtn").addEventListener("click", () => imageDialog.showModal());
+  document.getElementById("closeImageGeneratorBtn").addEventListener("click", () => imageDialog.close());
+  document.getElementById("generateImageBtn").addEventListener("click", async () => {
+    const prompt = document.getElementById("imagePrompt").value.trim();
+    const status = document.getElementById("imageGeneratorStatus");
+    const button = document.getElementById("generateImageBtn");
+    if (!prompt) { status.textContent = "Describe the image you want to create."; return; }
+    button.disabled = true; button.textContent = "Generating…"; status.textContent = "Creating your image…";
+    document.getElementById("imageGeneratorResult").style.display = "none";
+    try {
+      const image = await requestGeneratedImage(prompt, document.getElementById("imageStyle").value);
+      document.getElementById("generatedImagePreview").src = image;
+      document.getElementById("downloadGeneratedImage").href = image;
+      document.getElementById("imageGeneratorResult").style.display = "grid";
+      status.textContent = "Your image is ready.";
+    } catch (e) { status.textContent = e.message || "Image generation failed."; }
+    finally { button.disabled = false; button.textContent = "Generate Image"; }
+  });
+
   // SEND MESSAGE TO CLOUDFLARE
   async function sendMessage(text) {
     const clean = text.trim();
@@ -3102,6 +3160,16 @@ To begin: what skill, activity, or type of problem-solving do people already com
         throw new Error(
           "Your login session has expired. Please sign in again."
         );
+      }
+
+      const imagePrefix = /^(?:\/image\s*:?\s*|generate image\s*:?\s*|create image\s*:?\s*|draw\s*:?\s*)([\s\S]+)$/i;
+      const imageMatch = clean.match(imagePrefix);
+      if (imageMatch) {
+        const imagePrompt = imageMatch[1].trim();
+        const image = await requestGeneratedImage(imagePrompt, "none");
+        renderGeneratedImage(image, imagePrompt);
+        history.push({ role: "model", text: "Generated an image for: " + imagePrompt });
+        history = history.slice(-60); pendingRequest = null; await save(); return;
       }
 
       const response = await fetch(API_URL, {
