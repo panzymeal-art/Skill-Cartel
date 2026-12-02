@@ -2140,11 +2140,7 @@ h2 { margin:0; font-size:clamp(32px,4vw,52px); line-height:1.1; letter-spacing:-
         <div class="actions">
           <button class="ghost" id="exportBtn" title="Download this conversation">Export</button>
           <button class="ghost" id="exportPdfBtn" title="Print or save this conversation as a PDF">Export PDF</button>
-          <button class="ghost" id="createEbookPdfBtn" title="Create a professionally formatted ebook PDF">Create Ebook PDF</button>
-          <button class="ghost" id="createWorkbookBtn" title="Create a printable workbook PDF">Create Workbook</button>
-          <button class="ghost" id="createPlannerBtn" title="Create a printable planner PDF">Create Planner</button>
-          <button class="ghost" id="createTrackerBtn" title="Create a printable checklist or tracker PDF">Create Checklist / Tracker</button>
-          <button class="ghost" id="createTemplateBtn" title="Create reusable business and social media templates">Create Template</button>
+          <button class="ghost" id="createEbookPdfBtn" title="Open the ebook and digital product creation studio">Create Ebook</button>
           <button class="ghost" id="clearBtn" title="Clear this conversation">New chat</button>
         </div>
       </div>
@@ -2210,6 +2206,15 @@ To begin: what skill, activity, or type of problem-solving do people already com
     <button class="ghost" value="cancel" aria-label="Close ebook builder">✕</button>
   </form>
   <div style="padding:20px 22px;display:grid;gap:12px;overflow:auto">
+    <section aria-label="More digital product creators" style="display:grid;gap:10px;padding:14px;border:1px solid #655638;border-radius:10px;background:#191919">
+      <div><strong style="font-size:13px;color:#e5c77d">MORE CREATION TOOLS</strong><div style="font-size:11px;color:#b9b1a2;margin-top:4px">Choose another format to create a complete digital product.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="ghost" id="createWorkbookBtn" title="Create a printable workbook">Workbook</button>
+        <button type="button" class="ghost" id="createPlannerBtn" title="Create a printable planner">Planner</button>
+        <button type="button" class="ghost" id="createTrackerBtn" title="Create a checklist or tracker">Checklist &amp; Tracker</button>
+        <button type="button" class="ghost" id="createTemplateBtn" title="Create reusable business and social media templates">Template</button>
+      </div>
+    </section>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">EBOOK TITLE<input id="ebookTitle" maxlength="120" placeholder="Your ebook title" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">SUBTITLE<input id="ebookSubtitle" maxlength="180" placeholder="A clear promise or short description" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">AUTHOR<input id="ebookAuthor" maxlength="100" placeholder="Author name or brand" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
