@@ -2221,6 +2221,13 @@ To begin: what skill, activity, or type of problem-solving do people already com
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">AUTHOR<input id="ebookAuthor" maxlength="100" placeholder="Author name or brand" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><strong style="font-size:12px;color:#d7c9a8">MANUSCRIPT</strong><button type="button" class="ghost" id="loadEbookDraftBtn">Load long AI responses from this chat</button><button type="button" class="ghost" id="importEbookDocxBtn">Import Word (.docx)</button><input type="file" id="ebookDocxFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div>
     <textarea id="ebookManuscript" rows="14" placeholder="# Chapter 1: Your chapter title&#10;&#10;Paste your complete, edited ebook manuscript here. Use # for chapter headings and ## for section headings." style="width:100%;box-sizing:border-box;resize:vertical;padding:13px;border-radius:8px;border:1px solid #655638;background:#191919;color:white;font:13px/1.6 Arial,sans-serif"></textarea>
+    <section style="display:grid;gap:10px;padding:14px;border:1px solid #655638;border-radius:10px;background:#191919">
+      <div><strong style="font-size:13px;color:#e5c77d">AI-GENERATED EBOOK IMAGES</strong><div style="font-size:11px;color:#b9b1a2;margin-top:4px">Generate illustrations and insert them into your manuscript. Images are included in PDF and editable Word exports.</div></div>
+      <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">IMAGE PROMPT<textarea id="ebookImagePrompt" rows="3" maxlength="2048" placeholder="Describe an image that supports a chapter or concept..." style="width:100%;box-sizing:border-box;resize:vertical;padding:11px;border-radius:8px;border:1px solid #655638;background:#111;color:white"></textarea></label>
+      <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">IMAGE STYLE<select id="ebookImageStyle" style="padding:11px;border-radius:8px;border:1px solid #655638;background:#111;color:white"><option value="photorealistic">Photorealistic</option><option value="cinematic">Cinematic</option><option value="minimalist">Minimalist</option><option value="3d-render">3D Render</option><option value="illustration" selected>Illustration</option><option value="watercolor">Watercolor</option><option value="luxury-product">Luxury Product</option><option value="editorial">Editorial</option><option value="none">No additional style</option></select></label>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="ghost" id="generateEbookImageBtn">✨ Generate & Insert Image</button><span id="ebookImageStatus" role="status" style="font-size:11px;color:#e5c77d"></span></div>
+      <img id="ebookImagePreview" alt="Most recently generated ebook illustration" style="display:none;width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:#080808">
+    </section>
     <div style="font-size:11px;color:#b9b1a2">Tip: Use # for chapter titles and ## for section headings. Review the manuscript before creating the PDF. Your text is processed in your browser and is not sent to an ebook conversion service.</div>
     <div id="ebookPdfStatus" role="status" style="font-size:12px;color:#e5c77d"></div>
     <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
@@ -3369,6 +3376,11 @@ To begin: what skill, activity, or type of problem-solving do people already com
     const manuscriptInput = document.getElementById("ebookManuscript");
     const status = document.getElementById("ebookPdfStatus");
     const generateBtn = document.getElementById("generateEbookPdfBtn");
+    const ebookImagePrompt = document.getElementById("ebookImagePrompt");
+    const ebookImageStyle = document.getElementById("ebookImageStyle");
+    const ebookImageStatus = document.getElementById("ebookImageStatus");
+    const ebookImagePreview = document.getElementById("ebookImagePreview");
+    const generateEbookImageBtn = document.getElementById("generateEbookImageBtn");
     const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[ch]));
 
     document.getElementById("createEbookPdfBtn").addEventListener("click", () => {
@@ -3378,6 +3390,32 @@ To begin: what skill, activity, or type of problem-solving do people already com
       dialog.showModal();
     });
     document.getElementById("cancelEbookPdfBtn").addEventListener("click", () => dialog.close());
+    generateEbookImageBtn.addEventListener("click", async () => {
+      const prompt = ebookImagePrompt.value.trim();
+      if (!prompt) { ebookImageStatus.textContent = "Enter an image prompt first."; ebookImagePrompt.focus(); return; }
+      generateEbookImageBtn.disabled = true;
+      generateEbookImageBtn.textContent = "Generating…";
+      ebookImageStatus.textContent = "Creating your ebook illustration…";
+      try {
+        const imageDataUrl = await requestGeneratedImage(prompt, ebookImageStyle.value);
+        const safeAlt = prompt.replace(/[\\r\\n\\]]+/g, " ").slice(0, 180);
+        const imageMarkdown = "\\n\\n![" + safeAlt + "](" + imageDataUrl + ")\\n\\n";
+        const start = manuscriptInput.selectionStart ?? manuscriptInput.value.length;
+        const end = manuscriptInput.selectionEnd ?? start;
+        manuscriptInput.value = manuscriptInput.value.slice(0, start) + imageMarkdown + manuscriptInput.value.slice(end);
+        const cursor = start + imageMarkdown.length;
+        manuscriptInput.focus();
+        manuscriptInput.setSelectionRange(cursor, cursor);
+        ebookImagePreview.src = imageDataUrl;
+        ebookImagePreview.style.display = "block";
+        ebookImageStatus.textContent = "Image inserted into manuscript. It will be included in PDF and Word exports.";
+      } catch (error) {
+        ebookImageStatus.textContent = error.message || "Could not generate the ebook image.";
+      } finally {
+        generateEbookImageBtn.disabled = false;
+        generateEbookImageBtn.textContent = "✨ Generate & Insert Image";
+      }
+    });
     document.getElementById("loadEbookDraftBtn").addEventListener("click", () => {
       const longReplies = history.filter(m => m.role !== "user" && typeof m.text === "string" && m.text.trim().length > 350).map(m => m.text.trim());
       if (!longReplies.length) { status.textContent = "No long AI responses were found in this chat. Paste your manuscript into the box."; return; }
@@ -3433,7 +3471,7 @@ To begin: what skill, activity, or type of problem-solving do people already com
       exportDocxBtn.textContent = "Building Word file…";
       status.textContent = "Creating your editable Word document…";
       try {
-        const { Document, Paragraph, TextRun, HeadingLevel, Packer, AlignmentType } = window.docx;
+        const { Document, Paragraph, TextRun, HeadingLevel, Packer, AlignmentType, ImageRun } = window.docx;
         const children = [
           new Paragraph({ text: titleInput.value.trim() || "My Digital Ebook", heading: HeadingLevel.TITLE, spacing: { after: 240 } })
         ];
@@ -3449,6 +3487,16 @@ To begin: what skill, activity, or type of problem-solving do people already com
         lines.forEach(raw => {
           const line = raw.trim();
           if (!line) { flushDocxParagraph(); return; }
+          const embeddedImage = line.match(/^!\\[([^\\]]*)\\]\\(data:image\\/(?:jpeg|png);base64,([A-Za-z0-9+/=]+)\\)$/i);
+          if (embeddedImage) {
+            flushDocxParagraph();
+            if (!ImageRun) throw new Error("Embedded images are not supported by the loaded Word export library. Refresh and try again.");
+            const binary = atob(embeddedImage[2]);
+            const imageBytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+            children.push(new Paragraph({ children: [new ImageRun({ data: imageBytes, transformation: { width: 420, height: 420 } })], alignment: AlignmentType.CENTER, spacing: { before: 180, after: 100 } }));
+            if (embeddedImage[1]) children.push(new Paragraph({ children: [new TextRun({ text: embeddedImage[1], italics: true, color: "777777", size: 18 })], alignment: AlignmentType.CENTER, spacing: { after: 220 } }));
+            return;
+          }
           const heading = line.match(/^(#{1,3})\s+(.+)$/);
           if (heading) {
             flushDocxParagraph();
@@ -3502,7 +3550,7 @@ To begin: what skill, activity, or type of problem-solving do people already com
       let listType = null;
       const inline = value => {
         const images = [];
-        let source = String(value).replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, (match, alt, url) => {
+        let source = String(value).replace(/!\\[([^\\]]*)\\]\\(((?:https?:\\/\\/[^)\\s]+|data:image\\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+))\\)/g, (match, alt, url) => {
           const token = "SCIMAGE" + images.length + "TOKEN";
           images.push('<figure class="ebook-image"><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt) + '" crossorigin="anonymous"><figcaption>' + escapeHtml(alt) + '</figcaption></figure>');
           return token;
