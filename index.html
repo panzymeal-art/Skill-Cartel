@@ -3398,8 +3398,8 @@ To begin: what skill, activity, or type of problem-solving do people already com
       ebookImageStatus.textContent = "Creating your ebook illustration…";
       try {
         const imageDataUrl = await requestGeneratedImage(prompt, ebookImageStyle.value);
-        const safeAlt = prompt.replace(/[\\r\\n\\]]+/g, " ").slice(0, 180);
-        const imageMarkdown = "\\n\\n![" + safeAlt + "](" + imageDataUrl + ")\\n\\n";
+        const safeAlt = prompt.replace(/[\r\n\]]+/g, " ").slice(0, 180);
+        const imageMarkdown = "\n\n![" + safeAlt + "](" + imageDataUrl + ")\n\n";
         const start = manuscriptInput.selectionStart ?? manuscriptInput.value.length;
         const end = manuscriptInput.selectionEnd ?? start;
         manuscriptInput.value = manuscriptInput.value.slice(0, start) + imageMarkdown + manuscriptInput.value.slice(end);
@@ -3487,13 +3487,13 @@ To begin: what skill, activity, or type of problem-solving do people already com
         lines.forEach(raw => {
           const line = raw.trim();
           if (!line) { flushDocxParagraph(); return; }
-          const embeddedImage = line.match(/^!\\[([^\\]]*)\\]\\(data:image\\/(?:jpeg|png);base64,([A-Za-z0-9+/=]+)\\)$/i);
+          const embeddedImage = line.match(/^!\[([^\]]*)\]\(data:image\/(?:jpeg|png);base64,([A-Za-z0-9+/=]+)\)$/i);
           if (embeddedImage) {
             flushDocxParagraph();
             if (!ImageRun) throw new Error("Embedded images are not supported by the loaded Word export library. Refresh and try again.");
             const binary = atob(embeddedImage[2]);
             const imageBytes = Uint8Array.from(binary, character => character.charCodeAt(0));
-            children.push(new Paragraph({ children: [new ImageRun({ data: imageBytes, transformation: { width: 420, height: 420 } })], alignment: AlignmentType.CENTER, spacing: { before: 180, after: 100 } }));
+            children.push(new Paragraph({ children: [new ImageRun({ data: imageBytes, type: "jpg", transformation: { width: 420, height: 420 } })], alignment: AlignmentType.CENTER, spacing: { before: 180, after: 100 } }));
             if (embeddedImage[1]) children.push(new Paragraph({ children: [new TextRun({ text: embeddedImage[1], italics: true, color: "777777", size: 18 })], alignment: AlignmentType.CENTER, spacing: { after: 220 } }));
             return;
           }
@@ -3550,7 +3550,7 @@ To begin: what skill, activity, or type of problem-solving do people already com
       let listType = null;
       const inline = value => {
         const images = [];
-        let source = String(value).replace(/!\\[([^\\]]*)\\]\\(((?:https?:\\/\\/[^)\\s]+|data:image\\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+))\\)/g, (match, alt, url) => {
+        let source = String(value).replace(/!\[([^\]]*)\]\(((?:https?:\/\/[^)\s]+|data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+))\)/g, (match, alt, url) => {
           const token = "SCIMAGE" + images.length + "TOKEN";
           images.push('<figure class="ebook-image"><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt) + '" crossorigin="anonymous"><figcaption>' + escapeHtml(alt) + '</figcaption></figure>');
           return token;
