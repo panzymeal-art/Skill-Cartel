@@ -2138,10 +2138,10 @@ h2 { margin:0; font-size:clamp(32px,4vw,52px); line-height:1.1; letter-spacing:-
         </div>
 
         <div class="actions">
-          <button class="ghost" id="exportBtn" title="Download this conversation">Export</button>
-          <button class="ghost" id="exportPdfBtn" title="Print or save this conversation as a PDF">Export PDF</button>
-          <button class="ghost" id="createEbookPdfBtn" title="Open the ebook and digital product creation studio">Create Ebook</button>
-          <button class="ghost" id="clearBtn" title="Clear this conversation">New chat</button>
+          <button class="ghost" id="exportBtn" title="Download this conversation">📥 Export</button>
+          <button class="ghost" id="exportPdfBtn" title="Print or save this conversation as a PDF">📄 Export PDF</button>
+          <button class="ghost" id="createEbookPdfBtn" title="Open the ebook and digital product creation studio">📚 Create Ebook</button>
+          <button class="ghost" id="clearBtn" title="Clear this conversation">✨ New Chat</button>
         </div>
       </div>
 
@@ -2209,10 +2209,10 @@ To begin: what skill, activity, or type of problem-solving do people already com
     <section aria-label="More digital product creators" style="display:grid;gap:10px;padding:14px;border:1px solid #655638;border-radius:10px;background:#191919">
       <div><strong style="font-size:13px;color:#e5c77d">MORE CREATION TOOLS</strong><div style="font-size:11px;color:#b9b1a2;margin-top:4px">Choose another format to create a complete digital product.</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="ghost" id="createWorkbookBtn" title="Create a printable workbook">Workbook</button>
-        <button type="button" class="ghost" id="createPlannerBtn" title="Create a printable planner">Planner</button>
-        <button type="button" class="ghost" id="createTrackerBtn" title="Create a checklist or tracker">Checklist &amp; Tracker</button>
-        <button type="button" class="ghost" id="createTemplateBtn" title="Create reusable business and social media templates">Template</button>
+        <button type="button" class="ghost" id="createWorkbookBtn" title="Create a printable workbook">📝 Workbook</button>
+        <button type="button" class="ghost" id="createPlannerBtn" title="Create a printable planner">📅 Planner</button>
+        <button type="button" class="ghost" id="createTrackerBtn" title="Create a checklist or tracker">✅ Checklist &amp; Tracker</button>
+        <button type="button" class="ghost" id="createTemplateBtn" title="Create reusable business and social media templates">📋 Template</button>
       </div>
     </section>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">EBOOK TITLE<input id="ebookTitle" maxlength="120" placeholder="Your ebook title" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
@@ -2971,6 +2971,10 @@ To begin: what skill, activity, or type of problem-solving do people already com
     }
 
     const latestUser = [...compacted].reverse().find(item => item.role === "user");
+    // Consistent conversational formatting preference; kept out of the visible chat transcript.
+    if (latestUser) {
+      latestUser.content += "\n\n[Response style preference: Use a few relevant, tasteful emojis naturally throughout your replies to make the chat friendly and engaging. Usually use 2–5 emojis when appropriate, including in section headings or key points. Keep the writing professional and clear; do not overuse emojis, and do not put emojis inside code, JSON, or other strict-format output.]";
+    }
     if (latestUser) {
       const formattingRules = "\n\n[Skill Cartel presentation rules: Write clean, beginner-friendly answers with concise headings, short paragraphs and useful lists. Use a real Markdown table whenever structured comparison is useful; the website will render it as a visual table. Number ordered lists sequentially (1, 2, 3, 4, 5); never repeat 1 for every item. Use bullets when order does not matter. Use a few relevant emojis only where helpful. Avoid excessive commas, decorative symbol strings and raw Markdown markers in visible explanations.]";
       const discoveryStartIndex = items.findIndex(item =>
