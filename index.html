@@ -3162,10 +3162,19 @@ To begin: what skill, activity, or type of problem-solving do people already com
         );
       }
 
-      const imagePrefix = /^(?:\/image\s*:?\s*|image\s*:\s*|(?:please\s+)?(?:generate|create|draw|make)\s+(?:me\s+)?(?:an?\s+)?(?:[\w-]+\s+){0,8}image\b\s*(?:of\s+)?)([\s\S]+)$/i;
+      const imagePrefix = /^(?:\/image\s*:?\s*|image\s*:\s*|(?:please\s+)?(?:generate|create|draw|make)\s+(?:me\s+)?)([\s\S]+)$/i;
       const imageMatch = clean.match(imagePrefix);
-      if (imageMatch) {
-        const imagePrompt = imageMatch[1].trim();
+      const imageCommand = imageMatch && (
+        /^\/image\b/i.test(clean) ||
+        /^image\s*:/i.test(clean) ||
+        /\bimage\b/i.test(imageMatch[1])
+      );
+      if (imageCommand) {
+        const imagePrompt = imageMatch[1]
+          .replace(/^an?\s+image\s+(?:of\s+)?/i, "")
+          .replace(/^image\s*:\s*/i, "")
+          .trim();
+        if (!imagePrompt) throw new Error("Please describe the image you want to generate.");
         const image = await requestGeneratedImage(imagePrompt, "none");
         renderGeneratedImage(image, imagePrompt);
         history.push({ role: "model", text: "Generated an image for: " + imagePrompt });
