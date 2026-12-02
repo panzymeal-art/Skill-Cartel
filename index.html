@@ -2213,12 +2213,13 @@ To begin: what skill, activity, or type of problem-solving do people already com
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">EBOOK TITLE<input id="ebookTitle" maxlength="120" placeholder="Your ebook title" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">SUBTITLE<input id="ebookSubtitle" maxlength="180" placeholder="A clear promise or short description" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
     <label style="display:grid;gap:6px;font-size:12px;color:#d7c9a8">AUTHOR<input id="ebookAuthor" maxlength="100" placeholder="Author name or brand" style="padding:12px;border-radius:8px;border:1px solid #655638;background:#191919;color:white"></label>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><strong style="font-size:12px;color:#d7c9a8">MANUSCRIPT</strong><button type="button" class="ghost" id="loadEbookDraftBtn">Load long AI responses from this chat</button></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><strong style="font-size:12px;color:#d7c9a8">MANUSCRIPT</strong><button type="button" class="ghost" id="loadEbookDraftBtn">Load long AI responses from this chat</button><button type="button" class="ghost" id="importEbookDocxBtn">Import Word (.docx)</button><input type="file" id="ebookDocxFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div>
     <textarea id="ebookManuscript" rows="14" placeholder="# Chapter 1: Your chapter title&#10;&#10;Paste your complete, edited ebook manuscript here. Use # for chapter headings and ## for section headings." style="width:100%;box-sizing:border-box;resize:vertical;padding:13px;border-radius:8px;border:1px solid #655638;background:#191919;color:white;font:13px/1.6 Arial,sans-serif"></textarea>
     <div style="font-size:11px;color:#b9b1a2">Tip: Use # for chapter titles and ## for section headings. Review the manuscript before creating the PDF. Your text is processed in your browser and is not sent to an ebook conversion service.</div>
     <div id="ebookPdfStatus" role="status" style="font-size:12px;color:#e5c77d"></div>
     <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
       <button type="button" class="ghost" id="cancelEbookPdfBtn">Cancel</button>
+      <button type="button" class="ghost" id="exportEbookDocxBtn">Export Editable DOCX</button>
       <button type="button" id="generateEbookPdfBtn" class="primary">Generate & Download PDF</button>
     </div>
   </div>
@@ -2304,6 +2305,7 @@ To begin: what skill, activity, or type of problem-solving do people already com
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://unpkg.com/mammoth@1.9.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 
 <script>
   // SUPABASE CONFIGURATION
@@ -3292,6 +3294,116 @@ To begin: what skill, activity, or type of problem-solving do people already com
       if (!longReplies.length) { status.textContent = "No long AI responses were found in this chat. Paste your manuscript into the box."; return; }
       manuscriptInput.value = longReplies.join("\n\n---\n\n");
       status.textContent = "Loaded " + longReplies.length + " longer AI response(s). Please remove chat discussion and keep only your final ebook content before generating.";
+    });
+
+    const importDocxBtn = document.getElementById("importEbookDocxBtn");
+    const docxFileInput = document.getElementById("ebookDocxFile");
+    const exportDocxBtn = document.getElementById("exportEbookDocxBtn");
+
+    importDocxBtn.addEventListener("click", () => docxFileInput.click());
+    docxFileInput.addEventListener("change", async () => {
+      const file = docxFileInput.files && docxFileInput.files[0];
+      if (!file) return;
+      if (!/\\.docx$/i.test(file.name)) {
+        status.textContent = "Please choose a Microsoft Word .docx file.";
+        docxFileInput.value = "";
+        return;
+      }
+      importDocxBtn.disabled = true;
+      importDocxBtn.textContent = "Importing Word file…";
+      status.textContent = "Reading your Word document in this browser…";
+      try {
+        if (!window.mammoth || typeof window.mammoth.extractRawText !== "function") {
+          throw new Error("The Word import component did not load. Refresh the page and try again.");
+        }
+        const result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+        if (!result.value.trim()) throw new Error("No readable text was found in that Word document.");
+        manuscriptInput.value = result.value;
+        status.textContent = "Word document imported. You can now edit the manuscript below and export it as an editable DOCX or PDF.";
+      } catch (error) {
+        status.textContent = error.message || "Could not import this Word document.";
+      } finally {
+        importDocxBtn.disabled = false;
+        importDocxBtn.textContent = "Import Word (.docx)";
+        docxFileInput.value = "";
+      }
+    });
+
+    exportDocxBtn.addEventListener("click", async () => {
+      const manuscript = manuscriptInput.value.trim();
+      if (!manuscript) {
+        status.textContent = "Please paste, import or load your manuscript before exporting.";
+        manuscriptInput.focus();
+        return;
+      }
+      if (!window.docx || !window.docx.Document || !window.docx.Packer) {
+        status.textContent = "The Word export component did not load. Refresh the page and try again.";
+        return;
+      }
+      exportDocxBtn.disabled = true;
+      exportDocxBtn.textContent = "Building Word file…";
+      status.textContent = "Creating your editable Word document…";
+      try {
+        const { Document, Paragraph, TextRun, HeadingLevel, Packer, AlignmentType } = window.docx;
+        const children = [
+          new Paragraph({ text: titleInput.value.trim() || "My Digital Ebook", heading: HeadingLevel.TITLE, spacing: { after: 240 } })
+        ];
+        if (subtitleInput.value.trim()) children.push(new Paragraph({ children: [new TextRun({ text: subtitleInput.value.trim(), italics: true, color: "8B6A35" })], spacing: { after: 180 } }));
+        children.push(new Paragraph({ children: [new TextRun({ text: "Written by " + (authorInput.value.trim() || "Skill Cartel Creator"), bold: true, color: "8B6A35" })], spacing: { after: 420 } }));
+        const lines = manuscript.replace(/\\r/g, "").split("\\n");
+        let paragraphLines = [];
+        const flushDocxParagraph = () => {
+          if (!paragraphLines.length) return;
+          children.push(new Paragraph({ children: [new TextRun(paragraphLines.join(" "))], spacing: { after: 180, line: 360 } }));
+          paragraphLines = [];
+        };
+        lines.forEach(raw => {
+          const line = raw.trim();
+          if (!line) { flushDocxParagraph(); return; }
+          const heading = line.match(/^(#{1,3})\\s+(.+)$/);
+          if (heading) {
+            flushDocxParagraph();
+            const level = heading[1].length;
+            children.push(new Paragraph({ text: heading[2], heading: level === 1 ? HeadingLevel.HEADING_1 : level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3, spacing: { before: 260, after: 120 }, keepNext: true }));
+            return;
+          }
+          const bullet = line.match(/^[-*•]\\s+(.+)$/);
+          const numbered = line.match(/^(\\d+)[.)]\\s+(.+)$/);
+          if (bullet || numbered) {
+            flushDocxParagraph();
+            const content = bullet ? bullet[1] : numbered[1] + ". " + numbered[2];
+            children.push(new Paragraph({ text: content.replace(/\\*\\*(.*?)\\*\\*/g, "$1").replace(/\\*(.*?)\\*/g, "$1"), bullet: bullet ? { indent: 360 } : undefined, indent: numbered ? { left: 360 } : undefined, spacing: { after: 80 } }));
+            return;
+          }
+          if (/^---+$/.test(line)) { flushDocxParagraph(); children.push(new Paragraph({ text: "✦", alignment: AlignmentType.CENTER, spacing: { before: 180, after: 180 } })); return; }
+          paragraphLines.push(line.replace(/^>\\s?/, "").replace(/\\*\\*(.*?)\\*\\*/g, "$1").replace(/\\*(.*?)\\*/g, "$1").replace(/`([^`]+)`/g, "$1"));
+        });
+        flushDocxParagraph();
+        const documentFile = new Document({
+          creator: authorInput.value.trim() || "Skill Cartel",
+          title: titleInput.value.trim() || "My Digital Ebook",
+          description: subtitleInput.value.trim() || "Created with Skill Cartel",
+          styles: { default: { document: { run: { font: "Aptos", size: 22, color: "292820" }, paragraph: { spacing: { line: 360 } } } } },
+          sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1000, right: 1000, bottom: 1000, left: 1000 } } }, children }]
+        });
+        const blob = await Packer.toBlob(documentFile);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const safeName = (titleInput.value.trim() || "Skill-Cartel-Ebook").replace(/[^a-z0-9-_]+/gi, "-").replace(/^-+|-+$/g, "") || "Skill-Cartel-Ebook";
+        link.href = url;
+        link.download = safeName + ".docx";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        status.textContent = "Your editable .docx file has been created. Open it in Microsoft Word or a compatible editor to continue editing.";
+      } catch (error) {
+        console.error("DOCX export failed:", error);
+        status.textContent = error.message || "Word export failed. Please try again.";
+      } finally {
+        exportDocxBtn.disabled = false;
+        exportDocxBtn.textContent = "Export Editable DOCX";
+      }
     });
 
     function markdownToHtml(markdown) {
