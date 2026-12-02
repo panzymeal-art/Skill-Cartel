@@ -3162,7 +3162,7 @@ To begin: what skill, activity, or type of problem-solving do people already com
         );
       }
 
-      const imagePrefix = /^(?:\/image\s*:?\s*|generate image\s*:?\s*|create image\s*:?\s*|draw\s*:?\s*)([\s\S]+)$/i;
+      const imagePrefix = /^(?:\/image\s*:?\s*|image\s*:\s*|(?:please\s+)?(?:generate|create|draw|make)\s+(?:me\s+)?(?:an?\s+)?(?:[\w-]+\s+){0,8}image\b\s*(?:of\s+)?)([\s\S]+)$/i;
       const imageMatch = clean.match(imagePrefix);
       if (imageMatch) {
         const imagePrompt = imageMatch[1].trim();
