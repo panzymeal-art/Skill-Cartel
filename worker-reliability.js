@@ -875,7 +875,7 @@ export default {
         body.messages.length > 30
       ) {
         return json(
-          { error: "Provide 1–20 conversation messages." },
+          { error: "Provide 1–30 conversation messages." },
           400,
           origin
         );
