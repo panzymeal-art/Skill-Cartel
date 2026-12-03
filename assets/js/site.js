@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{const y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();const b=document.getElementById('menuToggle'),n=document.getElementById('mainNav');if(b&&n)b.addEventListener('click',()=>n.classList.toggle('open'));});
