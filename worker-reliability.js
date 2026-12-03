@@ -869,21 +869,21 @@ export default {
 
       const body = await request.json();
 
-      if (
-        !Array.isArray(body.messages) ||
-        body.messages.length === 0 ||
-        body.messages.length > 30
-      ) {
+      if (!Array.isArray(body.messages) || body.messages.length === 0) {
         return json(
-          { error: "Provide 1–30 conversation messages." },
+          { error: "No conversation messages were received. Please refresh Skill Cartel and try again." },
           400,
           origin
         );
       }
 
+      // Older cached website versions may send the full transcript instead of
+      // the compact context window. Keep the newest 30 messages for compatibility
+      // rather than rejecting an otherwise valid customer request.
+      const incomingMessages = body.messages.slice(-30);
       let total = 0;
 
-      const messages = body.messages.map(message => {
+      const messages = incomingMessages.map(message => {
         if (
           !message ||
           !["user", "assistant"].includes(message.role) ||
