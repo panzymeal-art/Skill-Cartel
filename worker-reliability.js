@@ -872,7 +872,7 @@ export default {
       if (
         !Array.isArray(body.messages) ||
         body.messages.length === 0 ||
-        body.messages.length > 20
+        body.messages.length > 30
       ) {
         return json(
           { error: "Provide 1–20 conversation messages." },
