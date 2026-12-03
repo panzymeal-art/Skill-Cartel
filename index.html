@@ -3188,30 +3188,55 @@ To begin: what skill, activity, or type of problem-solving do people already com
         history = history.slice(-60); pendingRequest = null; await save(); return;
       }
 
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + session.access_token
-        },
-        body: JSON.stringify({
-          messages: buildApiMessages(history)
-        })
-      });
-
+      // Retry temporary provider throttling and outages automatically.
+      // The provider's Retry-After value is respected; retries are bounded so
+      // a genuinely exhausted provider quota cannot leave the chat spinning forever.
+      let response;
       let data;
+      const maxAutomaticRetries = 2;
 
-      try {
-        data = await response.json();
-      } catch (_) {
-        throw new Error(
-          "Cloudflare returned an invalid response. Please try again shortly."
-        );
+      for (let attempt = 0; attempt <= maxAutomaticRetries; attempt++) {
+        response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + session.access_token
+          },
+          body: JSON.stringify({
+            messages: buildApiMessages(history)
+          })
+        });
+
+        try {
+          data = await response.json();
+        } catch (_) {
+          throw new Error(
+            "The AI service returned an invalid response. Please try again."
+          );
+        }
+
+        if (response.ok) break;
+
+        const temporaryFailure =
+          response.status === 429 || response.status === 503;
+
+        if (!temporaryFailure || attempt >= maxAutomaticRetries) break;
+
+        const providerWait = Number(data.retry_after_seconds);
+        const fallbackWait = attempt === 0 ? 2000 : 4000;
+        const waitMs = Number.isFinite(providerWait) && providerWait > 0
+          ? Math.ceil(providerWait * 1000)
+          : fallbackWait;
+
+        // Do not keep a request open indefinitely for a long provider quota reset.
+        if (waitMs > 30000) break;
+
+        await new Promise(resolve => setTimeout(resolve, Math.max(1000, waitMs)));
       }
 
       if (!response.ok) {
         throw new Error(
-          data.error || "The AI service could not complete this request."
+          data.error || "The AI service is temporarily unavailable. Your message is saved; please try again."
         );
       }
 
