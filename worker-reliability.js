@@ -162,7 +162,7 @@ async function activeGrant(userId, env) {
 
   url.searchParams.set("user_id", "eq." + userId);
   url.searchParams.set("active", "eq.true");
-  url.searchParams.set("select", "user_id,expires_at");
+  url.searchParams.set("select", "user_id,expires_at,plan_code,price_pkr,payment_verified");
   url.searchParams.set("limit", "1");
 
   const response = await fetch(url, {
@@ -246,7 +246,7 @@ async function findUserByEmail(email, env) {
 }
 
 // Activate or update membership.
-async function grantByEmail(email, expiresAt, env) {
+async function grantByEmail(email, expiresAt, planCode, pricePkr, paymentVerified, env) {
   const found = await findUserByEmail(email, env);
 
   if (!found) {
@@ -269,7 +269,10 @@ async function grantByEmail(email, expiresAt, env) {
         active: true,
         approved_email: found.email,
         approved_at: new Date().toISOString(),
-        expires_at: expiresAt
+        expires_at: expiresAt,
+        plan_code: planCode,
+        price_pkr: pricePkr,
+        payment_verified: paymentVerified
       })
     }
   );
@@ -290,7 +293,10 @@ async function grantByEmail(email, expiresAt, env) {
     email: found.email,
     user_id: found.id,
     active: true,
-    expires_at: expiresAt
+    expires_at: expiresAt,
+    plan_code: planCode,
+    price_pkr: pricePkr,
+    payment_verified: paymentVerified
   };
 }
 
@@ -356,7 +362,7 @@ async function getCustomerGrants(users, env) {
 
   url.searchParams.set(
     "select",
-    "user_id,active,approved_email,approved_at,expires_at"
+    "user_id,active,approved_email,approved_at,expires_at,plan_code,price_pkr,payment_verified"
   );
 
   url.searchParams.set("limit", "1000");
@@ -434,7 +440,10 @@ async function getCustomers(search, page, perPage, env) {
       created_at: user.created_at || null,
       active,
       approved_at: grant?.approved_at || null,
-      expires_at: grant?.expires_at || null
+      expires_at: grant?.expires_at || null,
+      plan_code: grant?.plan_code || null,
+      price_pkr: grant?.price_pkr || null,
+      payment_verified: grant?.payment_verified === true
     };
   });
 
@@ -453,6 +462,7 @@ async function getDashboardStats(env) {
   }
 
   let activeMemberships = 0;
+  let activeBasic = 0, activePremium = 0, verifiedRevenuePkr = 0;
 
   for (let page = 0; page < 100; page++) {
     const url = new URL(
@@ -485,17 +495,21 @@ async function getDashboardStats(env) {
     const rows = await response.json();
     const now = Date.now();
 
-    activeMemberships += rows.filter(row =>
-      !row.expires_at ||
-      new Date(row.expires_at).getTime() > now
-    ).length;
+    const validRows = rows.filter(row => !row.expires_at || new Date(row.expires_at).getTime() > now);
+    activeMemberships += validRows.length;
+    activeBasic += validRows.filter(row => row.plan_code === "BASIC").length;
+    activePremium += validRows.filter(row => row.plan_code === "PREMIUM").length;
+    verifiedRevenuePkr += rows.filter(row => row.payment_verified === true).reduce((sum,row) => sum + Number(row.price_pkr || 0),0);
 
     if (rows.length < 1000) break;
   }
 
   return {
     registered_customers: registered,
-    active_memberships: activeMemberships
+    active_memberships: activeMemberships,
+    active_basic: activeBasic,
+    active_premium: activePremium,
+    verified_revenue_pkr: verifiedRevenuePkr
   };
 }
 
@@ -734,34 +748,13 @@ export default {
             );
           }
 
-          let expiresAt = null;
-
-          if (
-            body.expires_at !== undefined &&
-            body.expires_at !== null &&
-            body.expires_at !== ""
-          ) {
-            const timestamp = Date.parse(body.expires_at);
-
-            if (
-              !Number.isFinite(timestamp) ||
-              timestamp <= Date.now()
-            ) {
-              return json(
-                { error: "Expiry must be a valid future date." },
-                400,
-                origin
-              );
-            }
-
-            expiresAt = new Date(timestamp).toISOString();
-          }
-
-          const result = await grantByEmail(
-            body.email.trim().toLowerCase(),
-            expiresAt,
-            env
-          );
+          const planCode = String(body.plan || "").toUpperCase();
+          const plans = { BASIC: { price: 800, days: 365 }, PREMIUM: { price: 1300, days: null } };
+          const selectedPlan = plans[planCode];
+          if (!selectedPlan) return json({ error: "Select a valid membership plan." }, 400, origin);
+          if (body.payment_verified !== true) return json({ error: "Payment must be manually verified before access can be activated." }, 400, origin);
+          const expiresAt = selectedPlan.days ? new Date(Date.now() + selectedPlan.days * 86400000).toISOString() : null;
+          const result = await grantByEmail(body.email.trim().toLowerCase(), expiresAt, planCode, selectedPlan.price, true, env);
 
           return json(
             { ok: true, customer: result },
