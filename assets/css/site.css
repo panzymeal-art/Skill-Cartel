@@ -50,3 +50,91 @@
 .review-placeholder strong{display:block;color:#e3d3ad;font:600 14px 'Space Grotesk';margin-bottom:7px}
 .review-disclaimer{color:#8e95a7;font-size:12px;margin-top:18px}
 @media(max-width:700px){.home-plan-grid,.plan-grid,.review-grid{grid-template-columns:1fr}.home-plan,.plan-card{padding:24px}.home-price,.plan-price{font-size:37px}}
+
+
+/* Stronger premium treatment for subscription cards and homepage plan preview */
+.home-plans{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 8% 52%,#8d78ff12,transparent 36%),
+    radial-gradient(ellipse at 94% 45%,#e0bd7014,transparent 34%),
+    linear-gradient(180deg,#0a0b11 0%,#10111a 50%,#0a0b11 100%);
+}
+.home-plans:before,.home-plans:after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid #e0bd7018;
+  width:390px;height:390px;border-radius:50%;transform:rotate(-24deg);
+}
+.home-plans:before{left:-260px;top:5%}
+.home-plans:after{right:-270px;bottom:-15%}
+.home-plans .section-head{align-items:center;margin-bottom:38px}
+.home-plans .section-head h2{max-width:650px}
+.home-plan-grid{align-items:stretch;gap:22px}
+.home-plan,.plan-card{
+  overflow:hidden;
+  padding:34px;
+  border-radius:25px;
+  border:1px solid #ffffff20;
+  background:
+    linear-gradient(135deg,#ffffff08,transparent 42%),
+    linear-gradient(145deg,#191d29 0%,#10121b 72%);
+  box-shadow:0 24px 65px #0005;
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.home-plan:before,.plan-card:before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,#9b86ff,#e0bd70,transparent);opacity:.8;
+}
+.home-plan:hover,.plan-card:hover{transform:translateY(-6px);border-color:#e0bd7070;box-shadow:0 30px 80px #0008}
+.home-plan.premium,.plan-card.premium{
+  border:1px solid #e0bd70a6;
+  background:
+    radial-gradient(ellipse at 100% 0%,#e0bd7030,transparent 44%),
+    radial-gradient(ellipse at 0% 100%,#947dff1b,transparent 48%),
+    linear-gradient(145deg,#282216 0%,#171720 62%,#10121b 100%);
+  box-shadow:0 25px 75px #d9b56818, inset 0 1px #fff2;
+}
+.home-plan.premium:before,.plan-card.premium:before{height:4px;background:linear-gradient(90deg,#8e79ff,#f4d78e,#fff0c1,#a98b4d)}
+.home-plan .num{display:inline-flex;align-items:center;gap:8px;color:#e5c77f;font-size:10px;letter-spacing:.16em;font-weight:700}
+.home-plan .num:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+.home-plan h3{font-size:27px;line-height:1.2;min-height:64px;margin:18px 0 4px}
+.home-price,.plan-price{font-size:clamp(42px,5vw,54px);line-height:1.05;margin:16px 0}
+.home-plan p,.plan-card>p{font-size:14px;line-height:1.8;min-height:76px;color:#b7bdcc}
+.home-plan .btn{margin-top:16px;min-width:180px}
+.home-plan.premium .btn.primary,.plan-card.premium .btn.primary{box-shadow:0 10px 32px #e0bd7030}
+.plan-card{padding:38px;min-height:100%}
+.plan-card .plan-label{padding:8px 12px;background:#e0bd7010;border-color:#e0bd706e}
+.plan-card.premium .plan-label{background:#e0bd7020;border-color:#e0bd70a8;color:#f1d48f}
+.plan-card h2{font-size:29px;margin-top:18px}
+.plan-card .plan-price{font-size:56px}
+.plan-card .plan-list{gap:13px;margin:25px 0 30px}
+.plan-card .plan-list li{font-size:14px;line-height:1.55;padding:10px 12px 10px 38px;border-radius:10px;background:#ffffff05;border:1px solid #ffffff08}
+.plan-card .plan-list li:before{left:13px;top:9px;width:16px;height:16px;display:grid;place-items:center;border-radius:50%;background:#e0bd701b}
+.plan-card .plan-list li.excluded{background:#ffffff03;border-color:#ffffff06}
+.plan-card .plan-list li.excluded:before{background:#ffffff0b}
+.plan-card .btn{min-height:49px;font-size:13px}
+.plan-card.premium .plan-list li:not(.excluded){background:#e0bd7008;border-color:#e0bd7015}
+.plan-note{text-align:center;line-height:1.7}
+.section .shell>.plan-note{max-width:850px;margin:22px auto 0;padding:15px 20px;border:1px solid #ffffff14;border-radius:13px;background:#ffffff05}
+.review-section{
+  position:relative;overflow:hidden;margin-top:68px;padding:40px;
+  border:1px solid #9b86ff40;border-radius:26px;
+  background:radial-gradient(ellipse at 100% 0%,#8d78ff1b,transparent 42%),linear-gradient(140deg,#171a26,#10121a 70%);
+}
+.review-section:after{content:"✦";position:absolute;right:35px;top:18px;color:#e0bd7030;font-size:90px;line-height:1}
+.review-section h2{font:600 clamp(27px,3vw,36px)/1.2 'Space Grotesk';letter-spacing:-.04em}
+.review-grid{gap:16px}
+.review-placeholder{min-height:145px;padding:23px;border:1px solid #ffffff17;border-radius:17px;background:linear-gradient(145deg,#ffffff09,#ffffff03);font-size:13px;line-height:1.7}
+.review-placeholder strong{font-size:15px;color:#f0d58e}
+.review-disclaimer{text-align:center;padding-top:14px;border-top:1px solid #ffffff12}
+.page-hero:after{content:"";display:block;width:min(1220px,calc(100% - 44px));height:1px;margin:55px auto 0;background:linear-gradient(90deg,transparent,#e0bd7055,#9b86ff55,transparent)}
+@media(max-width:700px){
+  .home-plan,.plan-card{padding:25px}
+  .home-plan h3{min-height:0}
+  .home-plan p,.plan-card>p{min-height:0}
+  .plan-card .plan-price{font-size:47px}
+  .review-section{padding:25px;margin-top:48px}
+  .review-section:after{right:18px;top:10px;font-size:62px}
+}
+@media(prefers-reduced-motion:reduce){.home-plan,.plan-card{transition:none}}
