@@ -29,3 +29,24 @@
 @media(hover:hover){.marquee-window:hover .marquee-track{animation-play-state:paused}}
 @media(max-width:600px){.business-marquee{padding:27px 0}.marquee-heading{display:block}.marquee-heading p{text-align:left;margin-top:8px}.marquee-group{gap:20px;padding-right:20px}.marquee-group span{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.marquee-track{animation:none}.marquee-window{overflow-x:auto;mask-image:none}}
+
+/* Subscription plans and member feedback */
+.home-plan-grid,.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.home-plan,.plan-card{position:relative;padding:30px;border:1px solid #ffffff1c;border-radius:22px;background:linear-gradient(145deg,#171a25,#10121a)}
+.home-plan.premium,.plan-card.premium{border-color:#d9b56888;background:radial-gradient(ellipse at 95% 0%,#d9b56820,transparent 48%),linear-gradient(145deg,#211d17,#11131b);box-shadow:0 18px 55px #d9b56812}
+.home-plan h3,.plan-card h2{font:600 25px 'Space Grotesk';margin:14px 0 6px}
+.home-price,.plan-price{font:700 42px 'Space Grotesk';letter-spacing:-.05em;color:var(--gold);margin:10px 0}
+.home-plan p,.plan-card>p{color:#aeb3c3;min-height:54px}
+.plan-label{display:inline-flex;padding:6px 10px;border:1px solid #d9b56855;border-radius:99px;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.13em}
+.plan-list{list-style:none;padding:0;margin:22px 0 25px;display:grid;gap:12px}
+.plan-list li{color:#d4d7e1;font-size:14px;padding-left:25px;position:relative}
+.plan-list li:before{content:'✓';position:absolute;left:0;color:var(--gold);font-weight:700}
+.plan-list li.excluded{color:#777f91}.plan-list li.excluded:before{content:'—';color:#777f91}
+.plan-card .btn{width:100%}
+.plan-note{font-size:12px;color:#8e95a7;margin-top:14px}
+.review-section{margin-top:55px;padding:34px;border:1px solid #ffffff19;border-radius:22px;background:linear-gradient(145deg,#151823,#0e1017)}
+.review-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.review-placeholder{padding:20px;border:1px dashed #55505a;border-radius:16px;color:#9da3b2;background:#ffffff05}
+.review-placeholder strong{display:block;color:#e3d3ad;font:600 14px 'Space Grotesk';margin-bottom:7px}
+.review-disclaimer{color:#8e95a7;font-size:12px;margin-top:18px}
+@media(max-width:700px){.home-plan-grid,.plan-grid,.review-grid{grid-template-columns:1fr}.home-plan,.plan-card{padding:24px}.home-price,.plan-price{font-size:37px}}
