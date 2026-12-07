@@ -349,7 +349,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#282116 0%,#0a0a0b 48%);font
       </div>
       <div class="stat"><div class="stat-label">ACTIVE BASIC · 1 YEAR</div><div id="basicMembers" class="stat-value">0</div></div>
       <div class="stat"><div class="stat-label">ACTIVE PREMIUM · LIFETIME</div><div id="premiumMembers" class="stat-value">0</div></div>
-      <div class="stat"><div class="stat-label">VERIFIED REVENUE · PKR</div><div id="verifiedRevenue" class="stat-value">0</div></div>
+      <div class="stat"><div class="stat-label">VERIFIED MEMBERSHIP VALUE · PKR</div><div id="verifiedRevenue" class="stat-value">0</div></div>
     </div>
 
     <section class="panel">
@@ -384,6 +384,8 @@ body{background:radial-gradient(ellipse at 50% -20%,#282116 0%,#0a0a0b 48%);font
             <tr>
               <th>CUSTOMER EMAIL</th>
               <th>JOINED</th>
+              <th>PLAN</th>
+              <th>PAYMENT</th>
               <th>STATUS</th>
               <th>EXPIRY</th>
               <th>ACTION</th>
@@ -665,6 +667,8 @@ async function loadCustomers() {
     row.innerHTML = `
       <td>${escapeHTML(customer.email)}</td>
       <td>${escapeHTML(formatDate(customer.created_at))}</td>
+      <td>${customer.plan_code === "PREMIUM" ? "Premium" : customer.plan_code === "BASIC" ? "Basic" : "Legacy / none"}</td>
+      <td>${customer.payment_verified ? "Verified · Rs. " + Number(customer.price_pkr || 0).toLocaleString() : "Not recorded"}</td>
       <td>
         <span class="status ${isActive ? "active" : "inactive"}">
           ${isActive ? "Active" : "Inactive"}
