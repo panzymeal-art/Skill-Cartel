@@ -470,7 +470,7 @@ async function getDashboardStats(env) {
     );
 
     url.searchParams.set("active", "eq.true");
-    url.searchParams.set("select", "user_id,expires_at");
+    url.searchParams.set("select", "user_id,expires_at,plan_code,price_pkr,payment_verified");
     url.searchParams.set("limit", "1000");
 
     const start = page * 1000;
