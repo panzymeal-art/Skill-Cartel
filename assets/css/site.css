@@ -14,3 +14,18 @@
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr}.hero-art{min-height:390px}.cards{grid-template-columns:1fr 1fr}.nav{display:none;position:absolute;top:81px;left:0;right:0;background:#10121b;padding:22px 25px;flex-direction:column;align-items:flex-start;border-bottom:1px solid var(--line)}.nav.open{display:flex}.menu{display:block}.site-head .btn{display:none}.section-head{display:block}.section-head p{margin-top:12px}}
 @media(max-width:600px){.shell{width:calc(100% - 32px)}.site-head{padding:0 16px}.hero{padding:70px 0}.hero h1{font-size:46px}.hero-art{min-height:350px}.cards,.team,.contact-grid{grid-template-columns:1fr}.section{padding:60px 0}.feature-band{align-items:flex-start;flex-direction:column}.person img{height:320px}.footer-row{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Homepage continuous business-category marquee */
+.business-marquee{padding:34px 0 38px;overflow:hidden;background:linear-gradient(90deg,#0b0c10,#17140e 50%,#0b0c10);border-top:1px solid #d9b56830;border-bottom:1px solid #d9b56830}
+.marquee-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:22px}
+.marquee-heading .kicker{color:var(--gold)}
+.marquee-heading p{margin:0;color:#aaa391;font-size:13px;text-align:right}
+.marquee-window{overflow:hidden;position:relative;width:100%;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.marquee-track{display:flex;width:max-content;animation:sc-marquee 38s linear infinite;will-change:transform}
+.marquee-group{display:flex;align-items:center;flex-shrink:0;gap:28px;padding-right:28px}
+.marquee-group span{white-space:nowrap;color:#e4d2a6;font:600 14px 'Space Grotesk',sans-serif;letter-spacing:.04em}
+.marquee-group i{display:block;width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:var(--gold);box-shadow:0 0 13px #e0bd7066}
+@keyframes sc-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(hover:hover){.marquee-window:hover .marquee-track{animation-play-state:paused}}
+@media(max-width:600px){.business-marquee{padding:27px 0}.marquee-heading{display:block}.marquee-heading p{text-align:left;margin-top:8px}.marquee-group{gap:20px;padding-right:20px}.marquee-group span{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none}.marquee-window{overflow-x:auto;mask-image:none}}
