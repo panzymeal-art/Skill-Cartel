@@ -249,6 +249,25 @@ td {
   .panel {padding:15px}
   h1 {font-size:23px}
 }
+ 
+:root{--gold:#d9b66f;--gold2:#f4d99a;--panel:#111214;--border:#303035}
+body{background:radial-gradient(ellipse at 50% -20%,#282116 0%,#0a0a0b 48%);font-family:Inter,system-ui,sans-serif}
+.topbar{height:82px;background:#09090bea;backdrop-filter:blur(14px);position:sticky;top:0;z-index:10}
+.container{width:min(1320px,94%);margin:42px auto}
+.stat,.panel{background:linear-gradient(145deg,#171719,#101012);border-color:#303035;box-shadow:0 12px 35px #0003}
+.stat{position:relative;overflow:hidden;min-height:126px}.stat-value{font-size:34px}
+.panel{padding:26px;border-radius:15px}.panel h2{font-size:19px}
+.field input,.field select,.search input{background:#09090b;border:1px solid #34343a;border-radius:9px;min-height:46px}
+.field select{width:100%;color:#fff;padding:12px;outline:none}
+.form-grid{grid-template-columns:1.35fr 1fr 1fr auto;align-items:end}
+.plan-summary{margin-top:17px;padding:15px 17px;border:1px solid #5a492b;background:linear-gradient(110deg,#2a2114,#15130f);border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.plan-summary strong{color:var(--gold2);font-size:20px}.plan-summary small{color:#b8b2a5}
+.verify-row{display:flex;align-items:flex-start;gap:10px;margin-top:16px;color:#c8c5bd;font-size:13px;line-height:1.5}
+.verify-row input{accent-color:var(--gold);width:17px;height:17px;margin-top:1px}
+.table-wrap{border:1px solid #292a2e;border-radius:10px}table{min-width:900px}th{background:#171719}td{padding:16px 10px}
+.btn{border-radius:9px;transition:transform .18s ease,box-shadow .18s ease}.btn:hover{transform:translateY(-1px);box-shadow:0 7px 18px #d9b66f22}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:17px;min-height:110px}.form-grid{grid-template-columns:1fr}.container{width:94%;margin:25px auto}.panel{padding:17px}}
 </style>
 </head>
 
@@ -328,6 +347,9 @@ td {
         <div class="stat-label">INACTIVE CUSTOMERS</div>
         <div id="inactiveMembers" class="stat-value">0</div>
       </div>
+      <div class="stat"><div class="stat-label">ACTIVE BASIC · 1 YEAR</div><div id="basicMembers" class="stat-value">0</div></div>
+      <div class="stat"><div class="stat-label">ACTIVE PREMIUM · LIFETIME</div><div id="premiumMembers" class="stat-value">0</div></div>
+      <div class="stat"><div class="stat-label">VERIFIED MEMBERSHIP VALUE · PKR</div><div id="verifiedRevenue" class="stat-value">0</div></div>
     </div>
 
     <section class="panel">
@@ -335,19 +357,14 @@ td {
       <p class="subtitle">Approve a registered customer using their Supabase account email.</p>
 
       <div class="form-grid">
-        <div class="field">
-          <label>CUSTOMER EMAIL</label>
-          <input id="grantEmail" type="email"
-            placeholder="customer@example.com">
-        </div>
-        <div class="field">
-          <label>EXPIRY DATE (OPTIONAL)</label>
-          <input id="expiryDate" type="date">
-        </div>
-        <button id="grantButton" class="btn">
-          Activate Access
-        </button>
+        <div class="field"><label>CUSTOMER ACCOUNT EMAIL</label><input id="grantEmail" type="email" placeholder="customer@example.com" autocomplete="email"></div>
+        <div class="field"><label>MEMBERSHIP PLAN</label><select id="membershipPlan"><option value="BASIC">Basic Access · Rs. 800</option><option value="PREMIUM">Premium Access · Rs. 1,300</option></select></div>
+        <div class="field"><label>ACCESS DURATION</label><input id="planDuration" value="1 year" readonly></div>
+        <button id="grantButton" class="btn">Approve Membership</button>
       </div>
+      <div class="plan-summary"><div><small>SELECTED MEMBERSHIP</small><br><strong id="planPrice">Rs. 800</strong></div><div><small id="planBenefit">Skill Cartel AI access for one year</small></div></div>
+      <label class="verify-row"><input id="paymentVerified" type="checkbox"><span>I confirm that I have manually received and verified this customer's payment. Access activates only after this confirmation.</span></label>
+      <p class="subtitle" style="margin-top:13px">Basic: Rs. 800 one-time · 1 year AI access. Premium: Rs. 1,300 one-time · lifetime AI access and lifetime Premium community entitlement. Discord role provisioning remains a separate setup.</p>
     </section>
 
     <section class="panel">
@@ -367,6 +384,8 @@ td {
             <tr>
               <th>CUSTOMER EMAIL</th>
               <th>JOINED</th>
+              <th>PLAN</th>
+              <th>PAYMENT</th>
               <th>STATUS</th>
               <th>EXPIRY</th>
               <th>ACTION</th>
@@ -592,12 +611,10 @@ async function loadDashboard() {
     $("activeMembers").textContent =
       Number(stats.active_memberships || 0).toLocaleString();
 
-    $("inactiveMembers").textContent =
-      Math.max(
-        0,
-        Number(stats.registered_customers || 0) -
-        Number(stats.active_memberships || 0)
-      ).toLocaleString();
+    $("inactiveMembers").textContent = Math.max(0, Number(stats.registered_customers || 0) - Number(stats.active_memberships || 0)).toLocaleString();
+    $("basicMembers").textContent = Number(stats.active_basic || 0).toLocaleString();
+    $("premiumMembers").textContent = Number(stats.active_premium || 0).toLocaleString();
+    $("verifiedRevenue").textContent = Number(stats.verified_revenue_pkr || 0).toLocaleString();
 
     await loadCustomers();
 
@@ -650,6 +667,8 @@ async function loadCustomers() {
     row.innerHTML = `
       <td>${escapeHTML(customer.email)}</td>
       <td>${escapeHTML(formatDate(customer.created_at))}</td>
+      <td>${customer.plan_code === "PREMIUM" ? "Premium" : customer.plan_code === "BASIC" ? "Basic" : "Legacy / none"}</td>
+      <td>${customer.payment_verified ? "Verified · Rs. " + Number(customer.price_pkr || 0).toLocaleString() : "Not recorded"}</td>
       <td>
         <span class="status ${isActive ? "active" : "inactive"}">
           ${isActive ? "Active" : "Inactive"}
@@ -701,10 +720,19 @@ async function loadCustomers() {
 ========================================= */
 
 $("grantButton").addEventListener("click", grantCustomer);
+function updatePlanPreview() {
+  const premium = $("membershipPlan").value === "PREMIUM";
+  $("planDuration").value = premium ? "Lifetime" : "1 year";
+  $("planPrice").textContent = premium ? "Rs. 1,300" : "Rs. 800";
+  $("planBenefit").textContent = premium ? "Lifetime AI access + lifetime Premium community entitlement" : "Skill Cartel AI access for one year";
+}
+$("membershipPlan").addEventListener("change", updatePlanPreview);
+updatePlanPreview();
 
 async function grantCustomer() {
   const email = $("grantEmail").value.trim().toLowerCase();
-  const dateValue = $("expiryDate").value;
+  const plan = $("membershipPlan").value;
+  const paymentVerified = $("paymentVerified").checked;
   const button = $("grantButton");
 
   clearNotice("dashboardNotice");
@@ -714,21 +742,11 @@ async function grantCustomer() {
     return;
   }
 
-  if (dateValue) {
-    const selectedDate = new Date(dateValue + "T23:59:59");
-    if (selectedDate.getTime() <= Date.now()) {
-      showNotice("dashboardNotice", "Please choose a future expiry date.");
-      return;
-    }
+  if (!paymentVerified) {
+    showNotice("dashboardNotice", "Confirm that the customer's payment has been received and verified before activating access.");
+    return;
   }
-
-  const body = { email };
-
-  if (dateValue) {
-    body.expires_at = new Date(
-      dateValue + "T23:59:59"
-    ).toISOString();
-  }
+  const body = { email, plan, payment_verified: true };
 
   button.disabled = true;
   button.textContent = "Activating...";
@@ -746,7 +764,7 @@ async function grantCustomer() {
     );
 
     $("grantEmail").value = "";
-    $("expiryDate").value = "";
+    $("paymentVerified").checked = false;
     await loadDashboard();
 
   } catch (error) {
@@ -754,7 +772,7 @@ async function grantCustomer() {
 
   } finally {
     button.disabled = false;
-    button.textContent = "Activate Access";
+    button.textContent = "Approve Membership";
   }
 }
 
